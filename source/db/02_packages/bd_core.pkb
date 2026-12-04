@@ -166,6 +166,9 @@ as
         pragma autonomous_transaction;
         l_id      bd_llm_log.log_id%type;
         l_purpose bd_llm_log.purpose%type := upper(trim(p_purpose));
+        l_req     clob := json_or_null(p_request_json);
+        l_resp    clob := json_or_null(p_response_json);
+        l_hash    bd_llm_log.prompt_hash%type := coalesce(p_prompt_hash, sha256(p_prompt_text));
     begin
         if l_purpose is null or l_purpose not in
            ('EXTRACT','VERIFY','ROUTE','ANSWER','POLISH','EXPLAIN','CHAT','TEST','OTHER') then
@@ -180,8 +183,8 @@ as
         values (
             p_bill_id, p_run_id, l_purpose, substr(p_model, 1, 100),
             substr(p_prompt_name, 1, 100), p_prompt_version,
-            coalesce(p_prompt_hash, sha256(p_prompt_text)), p_prompt_text,
-            json_or_null(p_request_json), p_response_text, json_or_null(p_response_json),
+            l_hash, p_prompt_text,
+            l_req, p_response_text, l_resp,
             p_input_tokens, p_output_tokens, p_latency_ms, p_http_status,
             substr(p_error_code, 1, 20), substr(p_error_message, 1, 4000))
         returning log_id into l_id;
