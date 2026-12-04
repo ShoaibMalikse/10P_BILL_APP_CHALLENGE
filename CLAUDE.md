@@ -63,6 +63,10 @@ source/tests/    training-bill fixtures + BD_TEST runner
 source/docs/ai-trajectory/
 ```
 
+## LLM provider
+
+`MODEL_PROVIDER` in BD_CONFIG picks the API: `gemini` (free tier, default; credential `BD_GEMINI`) or `anthropic` (credential `BD_ANTHROPIC`). Switch with `exec bd_llm.set_provider('anthropic')`. BD_LLM translates Gemini requests and responses to the Anthropic shape inside `http_call`, so callers never branch on the provider. Gemini model ids were probed with the key: Pro has no free quota, so use Flash / Flash-Lite. Dev helpers: `python source/scripts/process_one.py <image>` (upload and process via ORDS), `python source/scripts/compare_l1.py <bill_id> <code>` (compare with the training fixture).
+
 ## Claude API rules for BD_LLM (checked against the claude-api reference, 2026-12-04)
 
 - **No forced tool use.** `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-haiku-5-5` return 400 for `tool_choice` `{type:"tool"}` or `{type:"any"}`. Use `tool_choice:{type:"auto"}` with `record_bill` as the only tool, `"strict": true` on the tool, and a prompt that names the tool. If the response has no `tool_use` block, retry once.

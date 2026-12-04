@@ -24,13 +24,41 @@ as
         return l_ok = 1;
     end is_json;
 
+    -- MODEL_PROVIDER: 'anthropic' (default) | 'gemini'
+    function provider return varchar2
+    is
+    begin
+        return lower(trim(bd_core.get_config('MODEL_PROVIDER', 'anthropic')));
+    end provider;
+
+    function is_gemini return boolean
+    is
+    begin
+        return provider = 'gemini';
+    end is_gemini;
+
+    function api_label return varchar2
+    is
+    begin
+        return case when is_gemini then 'Gemini API' else 'Anthropic API' end;
+    end api_label;
+
+    function key_var return varchar2
+    is
+    begin
+        return case when is_gemini then 'GEMINI_API_KEY' else 'ANTHROPIC_API_KEY' end;
+    end key_var;
+
     function credential_static_id return varchar2
     is
     begin
+        if is_gemini then
+            return bd_core.get_config('GEMINI_WEB_CREDENTIAL', 'BD_GEMINI');
+        end if;
         return bd_core.get_config('WEB_CREDENTIAL', 'BD_ANTHROPIC');
     end credential_static_id;
 
-    -- 'error.message' of an Anthropic error body, else the start of the body
+    -- 'error.message' of an Anthropic or Gemini error body, else the start of the body
     function api_error_message(p_body in clob) return varchar2
     is
         l_obj json_object_t;
@@ -43,7 +71,8 @@ as
             l_obj := json_object_t.parse(p_body);
             if l_obj.has('error') and l_obj.get('error').is_object then
                 l_err := treat(l_obj.get('error') as json_object_t);
-                return substr(l_err.get_string('type') || ': ' || l_err.get_string('message'), 1, 1000);
+                return substr(coalesce(l_err.get_string('type'), l_err.get_string('status'))
+                              || ': ' || l_err.get_string('message'), 1, 1000);
             end if;
         end if;
         return substr(dbms_lob.substr(p_body, 1000, 1), 1, 1000);
@@ -290,11 +319,14 @@ as
     is
         l_api varchar2(1000) := api_error_message(p_body);
         l_sfx varchar2(1100) := case when l_api is not null then ' API says: ' || l_api end;
+        l_lbl varchar2(30)   := api_label;
     begin
         return case
-            when p_status = 401 then
-                c_err_auth || ': Anthropic API key missing or invalid (HTTP 401). '
-                || 'Set it with source/scripts/set_credential.ps1 (Web Credential ' || credential_static_id || ').'
+            when p_status = 401
+              or (p_status = 400 and regexp_like(l_api, 'API key|API_KEY_INVALID', 'i')) then
+                c_err_auth || ': ' || l_lbl || ' key missing or invalid (HTTP ' || p_status || '). '
+                || 'Set ' || key_var || ' in .env and run source/scripts/set_credential.ps1 (Web Credential '
+                || credential_static_id || ').'
             when p_status = 403 then
                 c_err_auth || ': The API key is not allowed to use this model or endpoint (HTTP 403).' || l_sfx
             when p_status = 400 then
@@ -303,14 +335,15 @@ as
                 c_err_too_large || ': Image too large for the API (HTTP 413). '
                 || 'Keep each image under about 5 MB (long edge 2000-2400 px).'
             when p_status = 429 then
-                c_err_overloaded || ': Still rate-limited by the Anthropic API after retries (HTTP 429). Try again in a minute.'
+                c_err_overloaded || ': Still rate-limited by the ' || l_lbl || ' after retries (HTTP 429). Try again in a minute.'
+                || l_sfx
             when p_status = 529 then
-                c_err_overloaded || ': The Anthropic API is still overloaded after retries (HTTP 529). Try again shortly.'
+                c_err_overloaded || ': The ' || l_lbl || ' is still overloaded after retries (HTTP 529). Try again shortly.'
             when p_status >= 500 then
-                c_err_overloaded || ': The Anthropic API had a server error after retries (HTTP ' || p_status || ').' || l_sfx
+                c_err_overloaded || ': The ' || l_lbl || ' had a server error after retries (HTTP ' || p_status || ').' || l_sfx
             else
                 c_err_http || ': Unexpected HTTP ' || nvl(to_char(p_status), 'error')
-                || ' from the Anthropic API.' || l_sfx
+                || ' from the ' || l_lbl || '.' || l_sfx
         end;
     end error_for_status;
 
@@ -320,6 +353,215 @@ as
     begin
         bd_core.raise_bd(substr(p_text, 1, 8), substr(p_text, 11));
     end raise_text;
+
+    ----------------------------------------------------------------------------
+    -- Gemini adapter: Anthropic-shaped request -> generateContent body, and
+    -- generateContent response -> Anthropic-shaped response (content[],
+    -- stop_reason, usage), so every caller stays provider-neutral.
+    ----------------------------------------------------------------------------
+    function gemini_request(p_request in clob) return clob
+    is
+        l_in      json_object_t := json_object_t.parse(p_request);
+        l_out     json_object_t := json_object_t();
+        l_msgs    json_array_t;
+        l_msg     json_object_t;
+        l_blocks  json_array_t;
+        l_blk     json_object_t;
+        l_src     json_object_t;
+        l_inl     json_object_t;
+        l_contents json_array_t := json_array_t();
+        l_c       json_object_t;
+        l_parts   json_array_t;
+        l_p       json_object_t;
+        l_wrap    json_object_t;
+        l_tools   json_array_t;
+        l_tool    json_object_t;
+        l_decls   json_array_t := json_array_t();
+        l_decl    json_object_t;
+        l_names   json_array_t := json_array_t();
+        l_fcc     json_object_t;
+        l_tc      json_object_t;
+        l_gen     json_object_t := json_object_t();
+        l_think   json_object_t;
+        l_effort  varchar2(30);
+        l_res     varchar2(60) := bd_core.get_config('GEMINI_MEDIA_RESOLUTION');
+        l_head    number := bd_core.get_config_num('GEMINI_THINKING_HEADROOM', 8192);
+    begin
+        if l_in.has('system') then
+            l_p := json_object_t();
+            l_p.put('text', l_in.get_clob('system'));
+            l_parts := json_array_t();
+            l_parts.append(l_p);
+            l_wrap := json_object_t();
+            l_wrap.put('parts', l_parts);
+            l_out.put('systemInstruction', l_wrap);
+        end if;
+
+        l_msgs := l_in.get_array('messages');
+        for m in 0 .. l_msgs.get_size - 1 loop
+            l_msg   := treat(l_msgs.get(m) as json_object_t);
+            l_parts := json_array_t();
+            if l_msg.get('content').is_string then
+                l_p := json_object_t();
+                l_p.put('text', l_msg.get_clob('content'));
+                l_parts.append(l_p);
+            else
+                l_blocks := l_msg.get_array('content');
+                for b in 0 .. l_blocks.get_size - 1 loop
+                    l_blk := treat(l_blocks.get(b) as json_object_t);
+                    if l_blk.get_string('type') = 'text' then
+                        l_p := json_object_t();
+                        l_p.put('text', l_blk.get_clob('text'));
+                        l_parts.append(l_p);
+                    elsif l_blk.get_string('type') = 'image' then
+                        l_src := l_blk.get_object('source');
+                        l_inl := json_object_t();
+                        l_inl.put('mime_type', l_src.get_string('media_type'));
+                        l_inl.put('data', l_src.get_clob('data'));
+                        l_p := json_object_t();
+                        l_p.put('inline_data', l_inl);
+                        l_parts.append(l_p);
+                    end if;
+                end loop;
+            end if;
+            l_c := json_object_t();
+            l_c.put('role', case l_msg.get_string('role') when 'assistant' then 'model' else 'user' end);
+            l_c.put('parts', l_parts);
+            l_contents.append(l_c);
+        end loop;
+        l_out.put('contents', l_contents);
+
+        -- tools: full JSON Schema via parametersJsonSchema; Gemini may force the
+        -- call (mode ANY), unlike the Claude 5.5 models
+        if l_in.has('tools') then
+            l_tools := l_in.get_array('tools');
+            for t in 0 .. l_tools.get_size - 1 loop
+                l_tool := treat(l_tools.get(t) as json_object_t);
+                l_decl := json_object_t();
+                l_decl.put('name', l_tool.get_string('name'));
+                if l_tool.has('description') then
+                    l_decl.put('description', l_tool.get_clob('description'));
+                end if;
+                if l_tool.has('input_schema') then
+                    l_decl.put('parametersJsonSchema', l_tool.get_object('input_schema'));
+                end if;
+                l_decls.append(l_decl);
+                l_names.append(l_tool.get_string('name'));
+            end loop;
+            l_wrap := json_object_t();
+            l_wrap.put('functionDeclarations', l_decls);
+            l_tools := json_array_t();
+            l_tools.append(l_wrap);
+            l_out.put('tools', l_tools);
+            l_fcc := json_object_t();
+            l_fcc.put('mode', 'ANY');
+            l_fcc.put('allowedFunctionNames', l_names);
+            l_tc := json_object_t();
+            l_tc.put('functionCallingConfig', l_fcc);
+            l_out.put('toolConfig', l_tc);
+        end if;
+
+        -- thinking tokens count toward maxOutputTokens on Gemini: add headroom
+        l_gen.put('maxOutputTokens', least(coalesce(l_in.get_number('max_tokens'), 4096) + l_head, 65536));
+        if l_in.has('output_config') then
+            l_effort := lower(l_in.get_object('output_config').get_string('effort'));
+        end if;
+        if l_effort is not null then
+            l_think := json_object_t();
+            l_think.put('thinkingLevel', case when l_effort in ('low', 'minimal') then 'low' else 'high' end);
+            l_gen.put('thinkingConfig', l_think);
+        end if;
+        if l_res is not null then
+            l_gen.put('mediaResolution', l_res);
+        end if;
+        l_out.put('generationConfig', l_gen);
+        return l_out.to_clob;
+    end gemini_request;
+
+    function gemini_response(p_resp in clob) return clob
+    is
+        l_in       json_object_t := json_object_t.parse(p_resp);
+        l_out      json_object_t := json_object_t();
+        l_content  json_array_t  := json_array_t();
+        l_cands    json_array_t;
+        l_cand     json_object_t;
+        l_parts    json_array_t;
+        l_p        json_object_t;
+        l_fc       json_object_t;
+        l_b        json_object_t;
+        l_um       json_object_t;
+        l_usage    json_object_t := json_object_t();
+        l_det      json_object_t;
+        l_finish   varchar2(60);
+        l_block    varchar2(60);
+        l_stop     varchar2(50);
+        l_has_tool boolean := false;
+    begin
+        l_out.put('id', l_in.get_string('responseId'));
+        l_out.put('model', l_in.get_string('modelVersion'));
+        if l_in.has('promptFeedback') and l_in.get('promptFeedback').is_object then
+            l_block := l_in.get_object('promptFeedback').get_string('blockReason');
+        end if;
+        if l_in.has('candidates') and l_in.get('candidates').is_array then
+            l_cands := l_in.get_array('candidates');
+        end if;
+        if l_cands is not null and l_cands.get_size > 0 then
+            l_cand   := treat(l_cands.get(0) as json_object_t);
+            l_finish := l_cand.get_string('finishReason');
+            if l_cand.has('content') and l_cand.get('content').is_object
+               and l_cand.get_object('content').has('parts') then
+                l_parts := l_cand.get_object('content').get_array('parts');
+                for i in 0 .. l_parts.get_size - 1 loop
+                    l_p := treat(l_parts.get(i) as json_object_t);
+                    if l_p.has('functionCall') then
+                        l_fc := l_p.get_object('functionCall');
+                        l_b := json_object_t();
+                        l_b.put('type', 'tool_use');
+                        l_b.put('id', 'gemini_' || i);
+                        l_b.put('name', l_fc.get_string('name'));
+                        if l_fc.has('args') and l_fc.get('args').is_object then
+                            l_b.put('input', l_fc.get_object('args'));
+                        else
+                            l_b.put('input', json_object_t());
+                        end if;
+                        l_content.append(l_b);
+                        l_has_tool := true;
+                    elsif l_p.has('text') and not nvl(l_p.get_boolean('thought'), false) then
+                        l_b := json_object_t();
+                        l_b.put('type', 'text');
+                        l_b.put('text', l_p.get_clob('text'));
+                        l_content.append(l_b);
+                    end if;
+                end loop;
+            end if;
+        end if;
+        l_out.put('content', l_content);
+
+        l_stop := case
+            when l_block is not null then 'refusal'
+            when l_finish in ('SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT',
+                              'SPII', 'IMAGE_SAFETY') then 'refusal'
+            when l_finish = 'MAX_TOKENS' then 'max_tokens'
+            when l_has_tool then 'tool_use'
+            else 'end_turn'
+        end;
+        l_out.put('stop_reason', l_stop);
+        if l_stop = 'refusal' then
+            l_det := json_object_t();
+            l_det.put('type', coalesce(l_block, l_finish));
+            l_out.put('stop_details', l_det);
+        end if;
+        l_out.put('gemini_finish_reason', l_finish);
+
+        if l_in.has('usageMetadata') and l_in.get('usageMetadata').is_object then
+            l_um := l_in.get_object('usageMetadata');
+            l_usage.put('input_tokens', l_um.get_number('promptTokenCount'));
+            l_usage.put('output_tokens', nvl(l_um.get_number('candidatesTokenCount'), 0)
+                                       + nvl(l_um.get_number('thoughtsTokenCount'), 0));
+            l_out.put('usage', l_usage);
+        end if;
+        return l_out.to_clob;
+    end gemini_response;
 
     ----------------------------------------------------------------------------
     -- HTTP core: one logical call with retries; logs every attempt
@@ -336,11 +578,18 @@ as
         p_check_stop     in boolean default true
     ) return clob
     is
-        l_url       varchar2(1000) := bd_core.get_config('ANTHROPIC_URL', 'https://api.anthropic.com/v1/messages');
+        l_gemini    boolean        := is_gemini;
+        l_lbl       varchar2(30)   := api_label;
+        l_model     varchar2(200)  := p_model;
+        l_fallback  varchar2(200)  := case when l_gemini then bd_core.get_config('GEMINI_FALLBACK_MODEL') end;
+        l_fell_back boolean        := false;
+        l_url       varchar2(1000);
         l_version   varchar2(100)  := bd_core.get_config('ANTHROPIC_VERSION', '2023-06-01');
         l_timeout   number         := bd_core.get_config_num('HTTP_TIMEOUT_S', 180);
         l_cred      varchar2(255)  := credential_static_id;
-        l_stripped  clob           := strip_images(p_request);
+        l_stripped  clob;
+        l_body      clob;
+        l_raw       clob;
         l_resp      clob;
         l_status    number;
         l_t0        timestamp with time zone;
@@ -365,15 +614,15 @@ as
         begin
             g_last.log_id := bd_core.log_llm(
                 p_purpose        => p_purpose,
-                p_model          => p_model,
+                p_model          => l_model,
                 p_bill_id        => p_bill_id,
                 p_run_id         => p_run_id,
                 p_prompt_name    => p_prompt_name,
                 p_prompt_version => p_prompt_version,
                 p_prompt_text    => p_prompt_text,
                 p_request_json   => l_stripped,
-                p_response_text  => l_resp,
-                p_response_json  => l_resp,
+                p_response_text  => l_raw,
+                p_response_json  => l_raw,
                 p_input_tokens   => l_in_tok,
                 p_output_tokens  => l_out_tok,
                 p_latency_ms     => l_ms,
@@ -384,20 +633,34 @@ as
         end log_attempt;
     begin
         g_last := null;
+        if l_gemini then
+            l_body     := gemini_request(p_request);
+            l_stripped := gemini_request(strip_images(p_request));
+        else
+            l_body     := p_request;
+            l_stripped := strip_images(p_request);
+        end if;
         g_last.request_json := l_stripped;
         ensure_apex_session;
 
         -- pre-flight: credential must exist (no API call, key never read)
         if credential_count(l_cred) = 0 then
-            l_err_text := c_err_auth || ': Anthropic API key missing: the Web Credential ' || l_cred
-                       || ' does not exist. Run source/scripts/set_credential.ps1 with ANTHROPIC_API_KEY in .env.';
+            l_err_text := c_err_auth || ': ' || l_lbl || ' key missing: the Web Credential ' || l_cred
+                       || ' does not exist. Run source/scripts/set_credential.ps1 with ' || key_var || ' in .env.';
             log_attempt(l_err_text);
             raise_text(l_err_text);
         end if;
 
         loop
             l_attempt   := l_attempt + 1;
+            l_url := case
+                when l_gemini then
+                    bd_core.get_config('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta/models/')
+                    || l_model || ':generateContent'
+                else bd_core.get_config('ANTHROPIC_URL', 'https://api.anthropic.com/v1/messages')
+            end;
             l_resp      := null;
+            l_raw       := null;
             l_status    := null;
             l_stop      := null;
             l_in_tok    := null;
@@ -408,17 +671,23 @@ as
             l_retry     := false;
 
             apex_web_service.clear_request_headers;
-            apex_web_service.set_request_headers(
-                p_name_01  => 'content-type',      p_value_01 => 'application/json',
-                p_name_02  => 'anthropic-version', p_value_02 => l_version,
-                p_reset    => true);
+            if l_gemini then
+                apex_web_service.set_request_headers(
+                    p_name_01  => 'content-type', p_value_01 => 'application/json',
+                    p_reset    => true);
+            else
+                apex_web_service.set_request_headers(
+                    p_name_01  => 'content-type',      p_value_01 => 'application/json',
+                    p_name_02  => 'anthropic-version', p_value_02 => l_version,
+                    p_reset    => true);
+            end if;
 
             l_t0 := systimestamp;
             begin
                 l_resp := apex_web_service.make_rest_request(
                     p_url                  => l_url,
                     p_http_method          => 'POST',
-                    p_body                 => p_request,
+                    p_body                 => l_body,
                     p_transfer_timeout     => l_timeout,
                     p_wallet_path          => 'system:',
                     p_credential_static_id => l_cred);
@@ -446,6 +715,18 @@ as
                 when others then null;
             end;
 
+            l_raw := l_resp;
+            if l_gemini and l_status is not null and is_json(l_raw) then
+                -- RetryInfo.retryDelay ("37s") on 429
+                l_retry_s := coalesce(l_retry_s,
+                    to_number(regexp_substr(dbms_lob.substr(l_raw, 4000, 1),
+                              '"retryDelay"\s*:\s*"([0-9]+)', 1, 1, null, 1)));
+                if l_status between 200 and 299 then
+                    l_resp := gemini_response(l_raw);
+                    l_req_id := substr(json_value(l_resp, '$.id'), 1, 200);
+                end if;
+            end if;
+
             if l_status is not null and is_json(l_resp) then
                 l_obj := json_object_t.parse(l_resp);
                 l_stop := substr(l_obj.get_string('stop_reason'), 1, 50);
@@ -463,13 +744,13 @@ as
                     l_retry := true;
                     l_err_text := c_err_timeout || ': Timeout after ' || l_timeout || ' s; retrying once.';
                 elsif l_is_timeout then
-                    l_err_text := c_err_timeout || ': The Anthropic API did not answer within '
+                    l_err_text := c_err_timeout || ': The ' || l_lbl || ' did not answer within '
                                || l_timeout || ' s (tried twice).';
                 elsif regexp_like(l_err_stack, 'credential', 'i') then
-                    l_err_text := c_err_auth || ': Anthropic API key missing or not usable (Web Credential '
+                    l_err_text := c_err_auth || ': ' || l_lbl || ' key missing or not usable (Web Credential '
                                || l_cred || '): ' || substr(l_err_stack, 1, 500);
                 else
-                    l_err_text := c_err_http || ': Could not reach the Anthropic API: ' || substr(l_err_stack, 1, 800);
+                    l_err_text := c_err_http || ': Could not reach the ' || l_lbl || ': ' || substr(l_err_stack, 1, 800);
                 end if;
             elsif l_status in (429, 529) or l_status >= 500 then
                 l_status_tries := l_status_tries + 1;
@@ -479,6 +760,21 @@ as
                 else
                     l_err_text := error_for_status(l_status, l_resp);
                 end if;
+            end if;
+
+            -- Gemini: busy/quota/timeout on this model -> one switch to GEMINI_FALLBACK_MODEL
+            if l_gemini and not l_retry and not l_fell_back
+               and l_fallback is not null and l_fallback <> l_model
+               and (l_is_timeout or l_status in (429, 503, 529) or l_status >= 500) then
+                l_err_text := c_err_overloaded || ': ' || l_model || ' unavailable (HTTP '
+                           || nvl(to_char(l_status), 'timeout') || '); falling back to ' || l_fallback || '.';
+                l_retry     := true;
+                l_retry_s   := 1;
+                l_fell_back := true;   -- the switch itself happens after this attempt is logged
+            end if;
+
+            if l_status is null or l_status in (429, 529) or l_status >= 500 then
+                null;   -- classified above
             elsif l_status between 200 and 299 then
                 if p_check_stop and l_stop = 'refusal' then
                     l_err_text := c_err_refusal || ': The model declined to process this request (stop_reason refusal).'
@@ -503,8 +799,13 @@ as
             log_attempt(l_err_text);
 
             if l_retry then
+                if l_fell_back and l_model <> l_fallback then
+                    l_model        := l_fallback;
+                    l_status_tries := 0;
+                    l_timeouts     := 0;
+                end if;
                 if l_status is not null then
-                    dbms_session.sleep(least(greatest(coalesce(l_retry_s, power(2, l_status_tries)), 1), 30));
+                    dbms_session.sleep(least(greatest(coalesce(l_retry_s, power(2, l_status_tries)), 1), 60));
                 end if;
                 l_retry_s := null;
                 continue;
@@ -734,7 +1035,7 @@ as
         exception
             when no_data_found then
                 return 'MISSING: Web Credential ' || l_cred
-                    || ' does not exist. Run source/scripts/set_credential.ps1 with ANTHROPIC_API_KEY in .env.';
+                    || ' does not exist. Run source/scripts/set_credential.ps1 with ' || key_var || ' in .env.';
         end;
 
         -- secret presence only (never the value); internal table may not be visible
@@ -776,6 +1077,31 @@ as
         when others then
             return 'ERROR: ' || regexp_replace(sqlerrm, '^ORA-20000: ', '');
     end ping;
+
+    procedure set_provider(p_provider in varchar2)
+    is
+        l_p   varchar2(30) := lower(trim(p_provider));
+        l_val varchar2(4000);
+    begin
+        if l_p is null or l_p not in ('anthropic', 'gemini') then
+            bd_core.raise_bd(c_err_input, 'Unknown provider ' || p_provider || ' (use anthropic or gemini).');
+        end if;
+        for k in (select column_value as k
+                    from table(sys.odcivarchar2list('EXTRACT_MODEL', 'VERIFY_MODEL', 'CHAT_MODEL'))) loop
+            l_val := bd_core.get_config(upper(l_p) || '_' || k.k);
+            if l_val is not null then
+                bd_core.set_config(k.k, l_val);
+            end if;
+        end loop;
+        bd_core.set_config('MODEL_PROVIDER', l_p);
+        commit;
+    end set_provider;
+
+    function current_provider return varchar2
+    is
+    begin
+        return provider;
+    end current_provider;
 
 end bd_llm;
 /

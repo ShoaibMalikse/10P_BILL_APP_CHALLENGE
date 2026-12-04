@@ -155,6 +155,46 @@ as
         bd_test.assert_eq('529', substr(bd_llm.error_for_status(529, null), 1, 8), 'BD-00204');
         bd_test.assert_eq('503', substr(bd_llm.error_for_status(503, null), 1, 8), 'BD-00204');
         bd_test.assert_eq('418', substr(bd_llm.error_for_status(418, 'teapot'), 1, 8), 'BD-00209');
+        bd_test.assert_eq('Gemini bad key (400) -> auth', substr(bd_llm.error_for_status(400,
+            '{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}'), 1, 8), 'BD-00201');
+
+        bd_test.suite('BD_LLM offline: Gemini adapter');
+        declare
+            l_g clob;
+            l_r clob;
+        begin
+            l_g := bd_llm.gemini_request(
+                bd_llm.build_request('m', 'sys text', l_msgs, l_tool, 1000, 'low', true));
+            bd_test.assert_eq('system -> systemInstruction', jv(l_g, '$.systemInstruction.parts[0].text'), 'sys text');
+            bd_test.assert_eq('role user', jv(l_g, '$.contents[0].role'), 'user');
+            bd_test.assert_eq('image -> inline_data mime', jv(l_g, '$.contents[0].parts[0].inline_data.mime_type'), 'image/jpeg');
+            bd_test.assert_true('image data kept', has_path(l_g, '$.contents[0].parts[0].inline_data.data'));
+            bd_test.assert_eq('text part after images', jv(l_g, '$.contents[0].parts[3].text'), 'read the bill');
+            bd_test.assert_true('tool -> functionDeclarations', has_path(l_g, '$.tools[0].functionDeclarations[0].parametersJsonSchema'));
+            bd_test.assert_eq('function call forced (ANY)', jv(l_g, '$.toolConfig.functionCallingConfig.mode'), 'ANY');
+            bd_test.assert_eq('effort low -> thinkingLevel low', jv(l_g, '$.generationConfig.thinkingConfig.thinkingLevel'), 'low');
+            bd_test.assert_true('maxOutputTokens has thinking headroom', to_number(jv(l_g, '$.generationConfig.maxOutputTokens')) > 1000);
+            bd_test.assert_true('no Anthropic keys leak', not has_path(l_g, '$.max_tokens') and not has_path(l_g, '$.tool_choice'));
+
+            l_r := bd_llm.gemini_response('{"candidates":[{"content":{"role":"model","parts":['
+                || '{"text":"thinking...","thought":true},{"functionCall":{"name":"record_bill","args":{"a":1}}}]},'
+                || '"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":100,"candidatesTokenCount":20,'
+                || '"thoughtsTokenCount":30},"modelVersion":"gemini-x","responseId":"r1"}');
+            bd_test.assert_eq('functionCall -> tool_use', jv(l_r, '$.content[0].type'), 'tool_use');
+            bd_test.assert_eq('tool args -> input', jv(l_r, '$.content[0].input.a'), '1');
+            bd_test.assert_eq('thought part skipped', jv(l_r, '$.content.size()'), '1');
+            bd_test.assert_eq('stop_reason tool_use', jv(l_r, '$.stop_reason'), 'tool_use');
+            bd_test.assert_eq('input_tokens', jv(l_r, '$.usage.input_tokens'), '100');
+            bd_test.assert_eq('output_tokens incl. thoughts', jv(l_r, '$.usage.output_tokens'), '50');
+
+            l_r := bd_llm.gemini_response('{"candidates":[{"content":{"parts":[{"text":"partial"}]},"finishReason":"MAX_TOKENS"}]}');
+            bd_test.assert_eq('MAX_TOKENS -> max_tokens', jv(l_r, '$.stop_reason'), 'max_tokens');
+            l_r := bd_llm.gemini_response('{"promptFeedback":{"blockReason":"SAFETY"}}');
+            bd_test.assert_eq('blocked prompt -> refusal', jv(l_r, '$.stop_reason'), 'refusal');
+            l_r := bd_llm.gemini_response('{"candidates":[{"content":{"parts":[{"text":"ok"}]},"finishReason":"STOP"}]}');
+            bd_test.assert_eq('text STOP -> end_turn', jv(l_r, '$.stop_reason'), 'end_turn');
+            bd_test.assert_eq('text block', jv(l_r, '$.content[0].text'), 'ok');
+        end;
     end test_offline;
 
     ----------------------------------------------------------------------------

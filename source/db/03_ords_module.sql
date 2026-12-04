@@ -255,15 +255,17 @@ declare
     l_name varchar2(400);
     l_id   number;
     l_code varchar2(400);
+    l_img  blob;
 begin
     l_name := bd_rest.require_file_name(:file_name);
-    if :body is null or dbms_lob.getlength(:body) = 0 then
+    l_img := :body;   -- ORDS: :body can be read only once
+    if l_img is null or dbms_lob.getlength(l_img) = 0 then
         raise_application_error(-20000, 'BD-00704: Request body is empty; send the raw image bytes');
     end if;
     l_id := bd_pipeline.create_bill(
                 p_file_name => l_name,
                 p_mime_type => bd_rest.image_mime(l_name, :content_type),
-                p_image     => :body);
+                p_image     => l_img);
     commit;
     select bill_code into l_code from bd_bill where bill_id = l_id;
     bd_rest.send_json(to_clob(json_object('bill_id' value l_id, 'bill_code' value l_code)), 201);
@@ -412,17 +414,19 @@ declare
     l_name varchar2(400);
     l_id   number;
     l_code varchar2(400);
+    l_img  blob;
 begin
     l_run := bd_rest.to_id(:id);
     bd_rest.require_run(l_run);
     l_name := bd_rest.require_file_name(:file_name);
-    if :body is null or dbms_lob.getlength(:body) = 0 then
+    l_img := :body;   -- ORDS: :body can be read only once
+    if l_img is null or dbms_lob.getlength(l_img) = 0 then
         raise_application_error(-20000, 'BD-00704: Request body is empty; send the raw image bytes');
     end if;
     l_id := bd_pipeline.create_bill(
                 p_file_name => l_name,
                 p_mime_type => bd_rest.image_mime(l_name, :content_type),
-                p_image     => :body,
+                p_image     => l_img,
                 p_run_id    => l_run);
     commit;
     select bill_code into l_code from bd_bill where bill_id = l_id;

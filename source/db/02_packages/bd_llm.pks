@@ -2,13 +2,20 @@ create or replace package bd_llm
 authid definer
 as
     ----------------------------------------------------------------------------
-    -- BD_LLM  --  LLM gateway: Anthropic Messages API over raw REST
-    --             (APEX_WEB_SERVICE.MAKE_REST_REQUEST + Web Credential).
+    -- BD_LLM  --  LLM gateway over raw REST (APEX_WEB_SERVICE.MAKE_REST_REQUEST
+    --             + Web Credential). MODEL_PROVIDER selects the API:
+    --   anthropic: Messages API (credential WEB_CREDENTIAL, header x-api-key)
+    --   gemini:    generateContent (credential GEMINI_WEB_CREDENTIAL, header
+    --              x-goog-api-key). Requests/responses are translated to and
+    --              from the Anthropic shape inside http_call, so callers are
+    --              provider-neutral. Busy/quota/timeout on a Gemini model switches
+    --              once to GEMINI_FALLBACK_MODEL.
     --
     -- Settings (BD_CONFIG via bd_core.get_config):
-    --   ANTHROPIC_URL, ANTHROPIC_VERSION, HTTP_TIMEOUT_S, WEB_CREDENTIAL, APP_ID,
-    --   CHAT_MODEL (ping).
-    -- The API key lives only in the Web Credential (HTTP header x-api-key).
+    --   MODEL_PROVIDER, ANTHROPIC_URL, ANTHROPIC_VERSION, HTTP_TIMEOUT_S,
+    --   WEB_CREDENTIAL, GEMINI_URL, GEMINI_WEB_CREDENTIAL, GEMINI_FALLBACK_MODEL,
+    --   GEMINI_MEDIA_RESOLUTION, GEMINI_THINKING_HEADROOM, APP_ID, CHAT_MODEL (ping).
+    -- The API key lives only in the Web Credential.
     -- It is never read, returned or logged here.
     --
     -- Claude API rules (CLAUDE.md): no forced tool_choice (always {"type":"auto"}),
@@ -158,6 +165,18 @@ as
     function preflight return varchar2;
     -- Minimal API call (CHAT_MODEL, max_tokens 16). 'OK: ...' or 'ERROR: BD-...'.
     function ping return varchar2;
+
+    -- Provider switch (commits). Sets MODEL_PROVIDER and copies
+    -- <PROVIDER>_EXTRACT_MODEL / _VERIFY_MODEL / _CHAT_MODEL into the active
+    -- EXTRACT_MODEL / VERIFY_MODEL / CHAT_MODEL keys. 'anthropic' | 'gemini'.
+    procedure set_provider(p_provider in varchar2);
+    function current_provider return varchar2;
+
+    -- Gemini adapter (public for offline unit tests): Anthropic-shaped request
+    -- -> generateContent body; generateContent response -> Anthropic-shaped
+    -- response (content[] with tool_use/text, stop_reason, usage).
+    function gemini_request(p_request in clob) return clob;
+    function gemini_response(p_resp in clob) return clob;
 
     ----------------------------------------------------------------------------
     -- Builders (public for offline unit tests in BD_TEST_LLM)

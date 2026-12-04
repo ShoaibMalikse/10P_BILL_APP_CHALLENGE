@@ -31,7 +31,27 @@ using (
     select 'MAX_TOKENS_EXTRACT', '16000',
            'max_tokens for the extraction and re-read calls.' from dual union all
     select 'APP_ID', '102',
-           'APEX application ID (used to create APEX sessions in jobs and ORDS handlers).' from dual
+           'APEX application ID (used to create APEX sessions in jobs and ORDS handlers).' from dual union all
+    -- provider switch: bd_llm.set_provider copies <PROVIDER>_*_MODEL into the active keys
+    select 'MODEL_PROVIDER', 'gemini',
+           'Active LLM API: gemini (free tier) or anthropic. Change with bd_llm.set_provider.' from dual union all
+    select 'ANTHROPIC_EXTRACT_MODEL', 'claude-sonnet-5-5', 'Extraction model when MODEL_PROVIDER = anthropic.' from dual union all
+    select 'ANTHROPIC_VERIFY_MODEL',  'claude-opus-5-5',   'Re-read model when MODEL_PROVIDER = anthropic.' from dual union all
+    select 'ANTHROPIC_CHAT_MODEL',    'claude-haiku-5-5',  'Chat/router model when MODEL_PROVIDER = anthropic.' from dual union all
+    select 'GEMINI_EXTRACT_MODEL', 'gemini-3.5-flash',
+           'Extraction model when MODEL_PROVIDER = gemini (probed: free tier serves Flash and Flash-Lite, not Pro).' from dual union all
+    select 'GEMINI_VERIFY_MODEL',  'gemini-3.5-flash',         'Re-read model when MODEL_PROVIDER = gemini.' from dual union all
+    select 'GEMINI_CHAT_MODEL',    'gemini-flash-lite-latest', 'Chat/router model when MODEL_PROVIDER = gemini.' from dual union all
+    select 'GEMINI_FALLBACK_MODEL', 'gemini-flash-lite-latest',
+           'Model used once when the Gemini model is busy (429/5xx) or times out.' from dual union all
+    select 'GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta/models/',
+           'Gemini API base; <model>:generateContent is appended.' from dual union all
+    select 'GEMINI_WEB_CREDENTIAL', 'BD_GEMINI',
+           'Static ID of the APEX Web Credential that holds the x-goog-api-key header.' from dual union all
+    select 'GEMINI_MEDIA_RESOLUTION', 'MEDIA_RESOLUTION_HIGH',
+           'generationConfig.mediaResolution for bill images (null = API default).' from dual union all
+    select 'GEMINI_THINKING_HEADROOM', '8192',
+           'Tokens added to max_tokens for Gemini, whose thinking counts toward maxOutputTokens.' from dual
 ) s
 on (c.config_key = s.config_key)
 when matched then update
@@ -41,6 +61,9 @@ when not matched then insert (config_key, config_value, description, is_secret)
      values (s.config_key, s.config_value, s.description, 'N');
 
 commit;
+
+-- apply the provider's models to EXTRACT_MODEL / VERIFY_MODEL / CHAT_MODEL
+exec bd_llm.set_provider(bd_core.get_config('MODEL_PROVIDER', 'anthropic'))
 
 prompt == BD_CONFIG
 set feedback on

@@ -30,3 +30,19 @@ Also during discovery:
 - SQLcl 26.1.2 failed with INVALID_VERSION on APEX 26.2 APEXlang. The user approved downloading SQLcl 26.3.2.
 - The ACL script failed with ORA-24244, because `resolve` can't carry a port. Fixed, then run with the user's approval. HTTPS to api.anthropic.com now returns 401 without a key, as expected.
 - The APEXlang round trip (edit → validate → import → export → diff) is byte-identical.
+
+## 2026-12-04: token budget and the Gemini provider
+
+User prompts (paraphrased):
+- "reduce the agent uses. saving tokens is top priority and use models smartly so that they don't reach weekly limit early"
+- "what are my free alternatives for API?", then "ok i have added Gemini API Key in .env and i agree with your recommendation."
+
+Decisions:
+- Token policy: at most one subagent at a time, Sonnet by default, small work inline, no separate verifier agent (CLAUDE.md "Token budget policy").
+- **Provider switch instead of a rewrite.** BD_LLM keeps one Anthropic-shaped request/response contract. With `MODEL_PROVIDER=gemini`, `http_call` translates the request to Gemini `generateContent` (system → systemInstruction, image blocks → inline_data, tool → functionDeclarations with `parametersJsonSchema`, so no schema conversion is needed) and translates the reply back (functionCall → tool_use, finishReason → stop_reason, usage). Callers (BD_PIPELINE, BD_QA, BD_BATCH) did not change. `bd_llm.set_provider('anthropic'|'gemini')` copies the provider's model keys into EXTRACT/VERIFY/CHAT_MODEL.
+- Gemini allows a forced function call, so tools use `functionCallingConfig.mode = ANY` (the Claude 5.5 rule against forced tool_choice applies only to Anthropic).
+- Gemini counts thinking tokens toward `maxOutputTokens`, so the adapter adds `GEMINI_THINKING_HEADROOM` (8192). Bills are sent with `mediaResolution = MEDIA_RESOLUTION_HIGH`.
+- Model ids came from probing the models list with the key, not from memory. On the free tier Pro returns 429 (no quota), `gemini-2.5-*` is closed to new keys, and Flash sometimes returns 503 or times out. Chosen: `gemini-3.5-flash` for extraction and re-read, `gemini-flash-lite-latest` for chat and as a one-time fallback when Flash is busy.
+- Free-tier inputs may be used by Google to improve its products. Training/test bill images are public challenge data, but this is disclosed in the README.
+- First live run: KESC_0008 through ORDS → 12/12 validation checks pass on pass 1, 18/18 Level 1 keys match the hand-checked fixture.
+- Bug found by that run: an ORDS handler read `:body` twice (ORDS allows one read), so uploads arrived empty. Fixed by reading it into a local BLOB once.
