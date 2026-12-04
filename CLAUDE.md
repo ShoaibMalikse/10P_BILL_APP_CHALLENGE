@@ -33,7 +33,7 @@ It runs on Oracle APEX 26.2, which supports APEXlang, with ORDS and Oracle AI Da
 
 ## Environment and commands
 
-- **Use SQLcl 26.3.2** at `C:\Oracle_SqlCl\sqlcl-new\sqlclin\sql.exe`. The older 26.1.2 on PATH cannot validate or import APEX 26.2 APEXlang (INVALID_VERSION).
+- **Use SQLcl 26.3.2** at `C:\Oracle_SqlCl\sqlcl-new\sqlcl\bin\sql.exe`. The older 26.1.2 on PATH cannot validate or import APEX 26.2 APEXlang (INVALID_VERSION).
 - The saved connection is `billclg` (the password lives only in SQLcl's connection store). Always connect with `-thin`, because the local Oracle home makes SQLcl pick an incompatible OCI driver otherwise.
 - **Run all SQL through `source/scripts/sql.ps1`**. It handles the JDK socket-temp-dir workaround, avoids the PowerShell BOM problem, runs from the repo root, and returns SQLcl's exit code.
   - `./source/scripts/sql.ps1 -File source/db/01_ddl.sql`
