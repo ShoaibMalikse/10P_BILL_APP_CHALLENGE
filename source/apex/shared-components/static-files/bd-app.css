@@ -1,0 +1,382 @@
+/* =============================================================================
+   bd-app.css  -  Utility Bill Decoder (APEX app 102)
+   The one stylesheet for the app. Every class is prefixed "bd-".
+   Loaded app-wide from application.apx (css.fileUrls -> #APP_FILES#bd-app.css).
+
+   Sections
+     1. Design tokens (light, then dark)
+     2. Utilities
+     3. Hero card
+     4. Cards and stat tiles
+     5. Badges
+     6. Drop zone
+     7. Placeholder regions
+     8. Reduced motion
+   ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+   1. Design tokens
+   Tokens fall back on Universal Theme variables where UT has an equivalent, so
+   they follow whichever theme style is current. Iris is light only; the dark
+   block covers UT's dark styles (Vita - Dark sets body class
+   apex-theme-vita-dark) and a generic .apex-theme-dark hook.
+   -------------------------------------------------------------------------- */
+:root {
+    /* brand */
+    --bd-brand: #0b6e6e;
+    --bd-brand-strong: #075454;
+    --bd-brand-soft: #e3f2f1;
+    --bd-on-brand: #ffffff;
+    --bd-accent: #f28c28;
+
+    /* surfaces and text */
+    --bd-surface: var(--ut-region-background-color, #ffffff);
+    --bd-surface-muted: #f5f7f8;
+    --bd-text: var(--ut-region-text-color, #1c2326);
+    --bd-text-muted: #5b6770;
+    --bd-border: rgba(0, 0, 0, .12);
+
+    /* status */
+    --bd-ok: #1e7b34;
+    --bd-ok-bg: #e5f4e9;
+    --bd-warn: #8a5300;
+    --bd-warn-bg: #fff3dc;
+    --bd-estimate: #3b4fb8;
+    --bd-estimate-bg: #e8ebfb;
+    --bd-danger: #b3261e;
+    --bd-danger-bg: #fdeceb;
+
+    /* shape, spacing, depth */
+    --bd-radius-sm: 6px;
+    --bd-radius: 12px;
+    --bd-radius-lg: 20px;
+    --bd-space-1: 4px;
+    --bd-space-2: 8px;
+    --bd-space-3: 12px;
+    --bd-space-4: 16px;
+    --bd-space-5: 24px;
+    --bd-space-6: 32px;
+    --bd-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 4px 12px rgba(0, 0, 0, .06);
+    --bd-shadow-hover: 0 2px 4px rgba(0, 0, 0, .08), 0 8px 24px rgba(0, 0, 0, .10);
+    --bd-focus-ring: 0 0 0 3px rgba(11, 110, 110, .35);
+
+    /* type */
+    --bd-font-num: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --bd-fs-xs: .75rem;
+    --bd-fs-sm: .875rem;
+    --bd-fs-md: 1rem;
+    --bd-fs-lg: 1.25rem;
+    --bd-fs-xl: 1.75rem;
+    --bd-fs-hero: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+
+    --bd-transition: 150ms ease;
+}
+
+.apex-theme-vita-dark,
+.apex-theme-dark {
+    --bd-brand: #3fb8b0;
+    --bd-brand-strong: #6fd0c9;
+    --bd-brand-soft: rgba(63, 184, 176, .16);
+    --bd-on-brand: #0d1a1a;
+    --bd-accent: #ffae5c;
+
+    --bd-surface: var(--ut-region-background-color, #1f2427);
+    --bd-surface-muted: #262c30;
+    --bd-text: var(--ut-region-text-color, #e8ecee);
+    --bd-text-muted: #a5b0b7;
+    --bd-border: rgba(255, 255, 255, .14);
+
+    --bd-ok: #7fd394;
+    --bd-ok-bg: rgba(127, 211, 148, .14);
+    --bd-warn: #ffc46b;
+    --bd-warn-bg: rgba(255, 196, 107, .14);
+    --bd-estimate: #a9b5ff;
+    --bd-estimate-bg: rgba(169, 181, 255, .14);
+    --bd-danger: #ff8a80;
+    --bd-danger-bg: rgba(255, 138, 128, .14);
+
+    --bd-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 12px rgba(0, 0, 0, .3);
+    --bd-shadow-hover: 0 2px 4px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .4);
+    --bd-focus-ring: 0 0 0 3px rgba(63, 184, 176, .45);
+}
+
+/* -----------------------------------------------------------------------------
+   2. Utilities
+   -------------------------------------------------------------------------- */
+.bd-muted { color: var(--bd-text-muted); }
+.bd-num {
+    font-family: var(--bd-font-num);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.bd-stack > * + * { margin-top: var(--bd-space-3); }
+.bd-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bd-space-3);
+}
+.bd-grid {
+    display: grid;
+    gap: var(--bd-space-4);
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.bd-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+.bd-focusable:focus-visible {
+    outline: none;
+    box-shadow: var(--bd-focus-ring);
+}
+
+/* -----------------------------------------------------------------------------
+   3. Hero card
+   -------------------------------------------------------------------------- */
+.bd-hero {
+    position: relative;
+    overflow: hidden;
+    padding: var(--bd-space-6) var(--bd-space-5);
+    border-radius: var(--bd-radius-lg);
+    color: var(--bd-on-brand);
+    background:
+        radial-gradient(120% 140% at 100% 0%, rgba(242, 140, 40, .35) 0%, transparent 55%),
+        linear-gradient(135deg, var(--bd-brand) 0%, var(--bd-brand-strong) 100%);
+    box-shadow: var(--bd-shadow);
+}
+.bd-hero__eyebrow {
+    margin: 0 0 var(--bd-space-2);
+    font-size: var(--bd-fs-xs);
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .85;
+}
+.bd-hero__title {
+    margin: 0;
+    font-size: var(--bd-fs-hero);
+    font-weight: 700;
+    line-height: 1.2;
+}
+.bd-hero__lead {
+    max-width: 60ch;
+    margin: var(--bd-space-3) 0 0;
+    font-size: var(--bd-fs-md);
+    line-height: 1.5;
+    opacity: .92;
+}
+.bd-hero__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bd-space-2);
+    margin: var(--bd-space-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+.bd-hero__chips li {
+    padding: var(--bd-space-1) var(--bd-space-3);
+    border-radius: 999px;
+    font-size: var(--bd-fs-sm);
+    background: rgba(255, 255, 255, .16);
+}
+
+/* -----------------------------------------------------------------------------
+   4. Cards and stat tiles
+   -------------------------------------------------------------------------- */
+.bd-card {
+    padding: var(--bd-space-4);
+    border: 1px solid var(--bd-border);
+    border-radius: var(--bd-radius);
+    color: var(--bd-text);
+    background: var(--bd-surface);
+    box-shadow: var(--bd-shadow);
+    transition: box-shadow var(--bd-transition), transform var(--bd-transition);
+}
+a.bd-card:hover,
+.bd-card--interactive:hover {
+    box-shadow: var(--bd-shadow-hover);
+    transform: translateY(-1px);
+}
+a.bd-card:focus-visible,
+.bd-card--interactive:focus-visible {
+    outline: none;
+    box-shadow: var(--bd-focus-ring);
+}
+.bd-card__title {
+    margin: 0 0 var(--bd-space-2);
+    font-size: var(--bd-fs-md);
+    font-weight: 600;
+}
+.bd-card__meta {
+    font-size: var(--bd-fs-sm);
+    color: var(--bd-text-muted);
+}
+
+.bd-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bd-space-1);
+    padding: var(--bd-space-4);
+    border: 1px solid var(--bd-border);
+    border-left: 4px solid var(--bd-brand);
+    border-radius: var(--bd-radius);
+    background: var(--bd-surface);
+    box-shadow: var(--bd-shadow);
+}
+.bd-stat__label {
+    font-size: var(--bd-fs-xs);
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--bd-text-muted);
+}
+.bd-stat__value {
+    font-family: var(--bd-font-num);
+    font-size: var(--bd-fs-xl);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    color: var(--bd-text);
+}
+.bd-stat__hint {
+    font-size: var(--bd-fs-sm);
+    color: var(--bd-text-muted);
+}
+.bd-stat--accent { border-left-color: var(--bd-accent); }
+.bd-stat--ok     { border-left-color: var(--bd-ok); }
+.bd-stat--warn   { border-left-color: var(--bd-warn); }
+
+/* -----------------------------------------------------------------------------
+   5. Badges
+   -------------------------------------------------------------------------- */
+.bd-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--bd-space-1);
+    padding: 2px var(--bd-space-2);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: var(--bd-fs-xs);
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--bd-text-muted);
+    background: var(--bd-surface-muted);
+}
+.bd-badge--estimate {
+    color: var(--bd-estimate);
+    background: var(--bd-estimate-bg);
+    border-color: currentColor;
+}
+.bd-badge--ok {
+    color: var(--bd-ok);
+    background: var(--bd-ok-bg);
+}
+.bd-badge--warn {
+    color: var(--bd-warn);
+    background: var(--bd-warn-bg);
+}
+.bd-badge--danger {
+    color: var(--bd-danger);
+    background: var(--bd-danger-bg);
+}
+
+/* -----------------------------------------------------------------------------
+   6. Drop zone
+   -------------------------------------------------------------------------- */
+.bd-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--bd-space-3);
+    min-height: 220px;
+    padding: var(--bd-space-6) var(--bd-space-4);
+    border: 2px dashed var(--bd-brand);
+    border-radius: var(--bd-radius-lg);
+    text-align: center;
+    color: var(--bd-text);
+    background: var(--bd-brand-soft);
+    cursor: pointer;
+    transition: background-color var(--bd-transition), border-color var(--bd-transition);
+}
+.bd-dropzone:hover,
+.bd-dropzone.is-dragover {
+    border-style: solid;
+    background: var(--bd-surface);
+}
+.bd-dropzone:focus-visible {
+    outline: none;
+    box-shadow: var(--bd-focus-ring);
+}
+.bd-dropzone.is-disabled {
+    cursor: not-allowed;
+    opacity: .7;
+}
+.bd-dropzone__icon {
+    font-size: 40px;
+    color: var(--bd-brand);
+}
+.bd-dropzone__title {
+    margin: 0;
+    font-size: var(--bd-fs-lg);
+    font-weight: 600;
+}
+.bd-dropzone__hint {
+    margin: 0;
+    font-size: var(--bd-fs-sm);
+    color: var(--bd-text-muted);
+}
+
+/* -----------------------------------------------------------------------------
+   7. Placeholder regions (wave 1 shell; replaced as features land)
+   -------------------------------------------------------------------------- */
+.bd-placeholder {
+    display: flex;
+    gap: var(--bd-space-4);
+    align-items: flex-start;
+    padding: var(--bd-space-5);
+    border: 1px dashed var(--bd-border);
+    border-radius: var(--bd-radius);
+    background: var(--bd-surface-muted);
+    color: var(--bd-text);
+}
+.bd-placeholder__icon {
+    flex: none;
+    font-size: 32px;
+    color: var(--bd-brand);
+}
+.bd-placeholder__title {
+    margin: 0 0 var(--bd-space-2);
+    font-size: var(--bd-fs-lg);
+    font-weight: 600;
+}
+.bd-placeholder__list {
+    margin: var(--bd-space-2) 0 0;
+    padding-left: var(--bd-space-5);
+    line-height: 1.6;
+}
+.bd-placeholder p { margin: 0; line-height: 1.5; }
+
+@media (max-width: 640px) {
+    .bd-hero { padding: var(--bd-space-5) var(--bd-space-4); }
+    .bd-placeholder { flex-direction: column; padding: var(--bd-space-4); }
+    .bd-stat__value { font-size: var(--bd-fs-lg); }
+}
+
+/* -----------------------------------------------------------------------------
+   8. Reduced motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .bd-card,
+    .bd-dropzone { transition: none; }
+    a.bd-card:hover,
+    .bd-card--interactive:hover { transform: none; }
+}

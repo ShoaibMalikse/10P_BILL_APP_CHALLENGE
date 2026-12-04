@@ -1,3 +1,13 @@
+file "bd-app.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "bd-app.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
 file "icons/app-icon-144-rounded.png" (
     mimeType: image/png
     charSet: utf-8

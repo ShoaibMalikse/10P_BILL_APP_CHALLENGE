@@ -61,6 +61,16 @@ source/tests/    training-bill fixtures + BD_TEST runner
 source/docs/ai-trajectory/
 ```
 
+## Claude API rules for BD_LLM (checked against the claude-api reference, 2026-12-04)
+
+- **No forced tool use.** `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-haiku-5-5` return 400 for `tool_choice` `{type:"tool"}` or `{type:"any"}`. Use `tool_choice:{type:"auto"}` with `record_bill` as the only tool, `"strict": true` on the tool, and a prompt that names the tool. If the response has no `tool_use` block, retry once.
+- **No `temperature`, `top_p` or `top_k`.** Opus 5.5 rejects them outright, and Sonnet 5.5 and Haiku 5.5 reject non-default values. Don't send them.
+- **Thinking:** adaptive by default. It cannot be disabled on Opus 5.5 or Sonnet 5.5. Control it with `output_config:{effort:...}`; the default is `medium` on Opus 5.5 and Haiku 5.5, `high` on Sonnet 5.5. Read the `tool_use` block from `content[]` and skip `thinking` blocks.
+- **No assistant prefill** (400).
+- **Always check `stop_reason`** before reading `content`: `tool_use`, `end_turn`, `max_tokens`, or `refusal` (with `stop_details`).
+- Parse `tool_use.input` with a JSON parser. Never string-match it.
+- Images: base64 with no newlines, about 5 MB each.
+
 ## Multi-agent workflow
 
 This session is the **orchestrator**. Specialist workers are defined in `.claude/agents/`.
