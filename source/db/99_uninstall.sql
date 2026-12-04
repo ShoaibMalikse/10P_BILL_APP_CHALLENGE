@@ -89,6 +89,16 @@ end;
 /
 
 prompt == remaining BD_ objects (expect none)
+-- ORDS module, privilege and OAuth client (created by 03_ords_module.sql)
+begin
+    begin ords.delete_module(p_module_name => 'bd.v1'); exception when others then null; end;
+    begin ords.delete_privilege(p_name => 'BD_API_PRIVILEGE'); exception when others then null; end;
+    begin ords.delete_role(p_role_name => 'BD_API_ROLE'); exception when others then null; end;
+    begin ords_security.delete_client(p_name => 'bd_cli'); exception when others then null; end;
+    commit;
+end;
+/
+
 set feedback on
 select object_type, object_name
   from user_objects
