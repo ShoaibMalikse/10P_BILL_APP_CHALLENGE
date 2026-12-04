@@ -39,7 +39,9 @@ try {
     }
     # ASCII/no-BOM file + cmd redirection: piping strings from PowerShell adds a BOM
     # that breaks the first command, and Git Bash stdin fails with "Incorrect function".
-    [System.IO.File]::WriteAllText($tmp, "set sqlblanklines on`n$body`nexit`n", (New-Object System.Text.UTF8Encoding $false))
+    # define off: an '&' in PL/SQL text (e.g. "Billing & Payment") otherwise prompts and
+    # silently skips the compile ("Substitution cancelled"). Scripts that need &1 turn it on.
+    [System.IO.File]::WriteAllText($tmp, "set sqlblanklines on`nset define off`n$body`nexit`n", (New-Object System.Text.UTF8Encoding $false))
     Push-Location $repo
     cmd /c "`"$bin`" -thin -S -name $conn < `"$tmp`" 2>nul"
     $code = $LASTEXITCODE

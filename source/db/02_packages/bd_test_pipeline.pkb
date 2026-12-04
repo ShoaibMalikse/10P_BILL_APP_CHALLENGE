@@ -471,12 +471,30 @@ as
 
     ----------------------------------------------------------------------------
     procedure run_all is
+        -- test_errors simulates "no API key": point both providers' credential keys at a
+        -- static id that does not exist (committed, so scheduler jobs see it too), then restore.
+        l_cred_a varchar2(255) := bd_core.get_config('WEB_CREDENTIAL', 'BD_ANTHROPIC');
+        l_cred_g varchar2(255) := bd_core.get_config('GEMINI_WEB_CREDENTIAL', 'BD_GEMINI');
+        procedure set_creds(p_a in varchar2, p_g in varchar2) is
+        begin
+            bd_core.set_config('WEB_CREDENTIAL', p_a);
+            bd_core.set_config('GEMINI_WEB_CREDENTIAL', p_g);
+            commit;
+        end set_creds;
     begin
         bd_test.reset;
         test_csv;
         test_default_roundtrip;
         test_unprocessed_run;
-        test_errors;
+        set_creds('BD_TEST_NO_KEY', 'BD_TEST_NO_KEY');
+        begin
+            test_errors;
+        exception
+            when others then
+                set_creds(l_cred_a, l_cred_g);
+                raise;
+        end;
+        set_creds(l_cred_a, l_cred_g);
         bd_test.summary;
     end run_all;
 

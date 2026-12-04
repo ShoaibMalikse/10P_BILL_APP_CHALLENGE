@@ -384,6 +384,36 @@ as
             insert into bd_charge_line values l_crow;
         end loop;
 
+        -- Net Metering Benefit lives in summary_lines (design decision 4: not a
+        -- charge). Keep it as a non-Level-1 charge line (include_in_l1 = N) so
+        -- BD_QA (Q1 / Q11) can quote it, unless a charge line already holds it.
+        l_arr := ja(p_root, 'summary_lines');
+        for i in 0 .. l_arr.get_size - 1 loop
+            l_o := item(l_arr, i);
+            continue when l_o is null;
+            continue when lower(js(l_o, 'kind')) <> 'net_metering_benefit';
+            declare
+                l_dup number;
+            begin
+                select count(*) into l_dup from bd_charge_line
+                 where bill_id = p_bill_id and lower(printed_label) like '%net metering%';
+                continue when l_dup > 0;
+            end;
+            l_p     := 'summary_lines[' || i || ']';
+            l_label := substr(js(l_o, 'printed_label'), 1, 400);
+            l_amt   := resolve_num(l_p || '.amount', js(l_o, 'amount_text'), jn(l_o, 'amount'), l_fl);
+            continue when l_amt is null;
+            l_crow := null;
+            l_crow.bill_id := p_bill_id;  l_crow.seq := 900 + i;  l_crow.printed_label := l_label;
+            l_crow.section := 'summary_lines';  l_crow.line_type := 'other';
+            l_crow.amount_text := substr(js(l_o, 'amount_text'), 1, 100);  l_crow.amount := l_amt;
+            l_crow.evidence := substr('summary_lines > ' || l_label || ': '
+                                      || nvl(js(l_o, 'amount_text'), '(blank)')
+                                      || ' [' || js(l_o, 'confidence') || '] (not a charge)', 1, 4000);
+            l_crow.include_in_l1 := 'N';
+            insert into bd_charge_line values l_crow;
+        end loop;
+
         -- taxes
         l_arr := ja(p_root, 'tax_lines');
         for i in 0 .. l_arr.get_size - 1 loop

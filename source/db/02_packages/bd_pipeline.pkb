@@ -394,7 +394,7 @@ as
         l_imgs := bill_images(p_bill_id);
         l_pre  := bd_llm.preflight;
         if l_pre like 'MISSING%' or l_pre like 'NO_SECRET%' then
-            bd_core.raise_bd(bd_llm.c_err_auth, 'Anthropic API key missing: '
+            bd_core.raise_bd(bd_llm.c_err_auth, case bd_llm.current_provider when 'gemini' then 'Gemini' else 'Anthropic' end || ' API key missing: '
                 || regexp_replace(l_pre, '^[A-Z_]+: ', ''));
         end if;
         l_model  := bd_core.get_config_req('EXTRACT_MODEL');
