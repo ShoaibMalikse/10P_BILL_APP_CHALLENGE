@@ -1,0 +1,62 @@
+page 4 (
+    name: Batch to CSV
+    alias: BATCH
+    title: Batch to CSV - Utility Bill Decoder
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: #DEFAULT#
+        }
+        source {
+            breadcrumb: @breadcrumb
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region batch (
+        name: Process a folder of bills
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            icon: fa-file-csv
+        }
+        source {
+            htmlCode:
+                ```html
+                <div class="bd-placeholder">
+                    <span class="bd-placeholder__icon fa fa-file-csv" aria-hidden="true"></span>
+                    <div>
+                        <h2 class="bd-placeholder__title">Decode many bills and download the CSV files</h2>
+                        <p class="bd-muted">Choose a folder or several bill images, plus the two CSV templates (the bundled test templates are used by default), then start the run.</p>
+                        <ul class="bd-placeholder__list">
+                            <li>Bills are processed in the background, three at a time</li>
+                            <li>A live progress grid shows the status of each bill</li>
+                            <li>Download level1.csv and level2.csv when the run finishes</li>
+                            <li>A validation report checks row counts, empty cells, JSON and column order</li>
+                        </ul>
+                    </div>
+                </div>
+                ```
+        }
+    )
+
+)

@@ -2,9 +2,9 @@ list navigation-menu (
     name: Navigation Menu
 
     entry home (
-        label: Home
+        label: Upload
         icon {
-            imageIconCssClasses: fa-home
+            imageIconCssClasses: fa-cloud-upload
         }
         layout {
             sequence: 10
@@ -16,5 +16,64 @@ list navigation-menu (
         }
     )
 
-)
+    entry bill (
+        label: Bill Detail
+        icon {
+            imageIconCssClasses: fa-receipt
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 2
+            }
+        }
+    )
 
+    entry ask (
+        label: Ask
+        icon {
+            imageIconCssClasses: fa-comments-o
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 3
+            }
+        }
+    )
+
+    entry batch (
+        label: Batch to CSV
+        icon {
+            imageIconCssClasses: fa-file-csv
+        }
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 4
+            }
+        }
+    )
+
+    entry admin (
+        label: Admin
+        icon {
+            imageIconCssClasses: fa-gears
+        }
+        layout {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 5
+            }
+        }
+    )
+
+)

@@ -43,6 +43,8 @@ It runs on Oracle APEX 26.2, which supports APEXlang, with ORDS and Oracle AI Da
   - Import: `./source/scripts/sql.ps1 -Cmd "apex import -input source/apex -workspace BILLCLG"`
   - Export: `./source/scripts/sql.ps1 -Cmd "apex export -applicationid 102 -exptype APEXLANG -dir tmp/exp -skipexportdate"`, then diff it against `source/apex`. The `-dir` must be on the D: drive, because exporting across drives fails with "'other' has different root".
 - `apex validate` rejects unknown properties, so never guess APEXlang syntax. Copy it from existing `.apx` files, or build the component in App Builder, export it and read the result.
+- **APEXlang property names** come from the APEX metadata tables: `APEX_260200.WWV_PE_COMPONENT_TYPES`, `WWV_PE_COMPONENT_PROPS`, `WWV_PE_PROPERTIES` and `WWV_PE_DISPLAY_GROUPS.apexlang_name`. The page file name must match the page alias (e.g. `p00002-bill.apx`). Region slots on the standard template include `body`, `breadcrumbBar` and `fullWidthContent`.
+- The app runs at http://localhost:81/ords/r/billclg/utility-bill-decoder/home. ORDS listens on **port 81**. Authentication is Oracle APEX Accounts.
 - Versions: APEX 26.2.0, ORDS 26.3.1, DB 23.26.1 (Oracle AI Database 26ai Free), JDK 17.
 - The local DB is FREEPDB1 on localhost:1521. BILLCLG has the DBA role. The APEX engine schema is `APEX_260200`. ORDS runs locally.
 - Outbound HTTPS to `api.anthropic.com` works with `p_wallet_path => 'system:'` once `source/db/00_admin_prereqs.sql` (already applied) has granted the ACL.

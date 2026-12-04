@@ -1,27 +1,115 @@
 page 1 (
-    name: Home
+    name: Upload
     alias: HOME
-    title: Home - Utility Bill Decoder
+    title: Upload a Bill - Utility Bill Decoder
     appearance {
         pageTemplate: @/standard
         templateOptions: #DEFAULT#
     }
 
-    region utility-bill-decoder (
-        name: Utility Bill Decoder
-        type: staticContent
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
         layout {
             sequence: 10
             slot: breadcrumbBar
         }
         appearance {
-            template: @/hero
+            template: @/title-bar
             templateOptions: #DEFAULT#
         }
-        image {
-            fileUrl: #APP_FILES#icons/app-icon-512.png
+        source {
+            breadcrumb: @breadcrumb
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region hero (
+        name: Decode your electricity bill
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            htmlCode:
+                ```html
+                <section class="bd-hero" aria-labelledby="bd-hero-title">
+                    <p class="bd-hero__eyebrow">K-Electric &middot; LESCO &middot; IESCO</p>
+                    <h1 class="bd-hero__title" id="bd-hero-title">Understand your electricity bill in seconds</h1>
+                    <p class="bd-hero__lead">Upload a photo or scan of your bill. We read every charge and tax, check the numbers add up, and answer the questions you actually have, in plain English.</p>
+                    <ul class="bd-hero__chips" aria-label="What you get">
+                        <li>Charges and taxes explained</li>
+                        <li>Totals checked</li>
+                        <li>12 answers per bill</li>
+                    </ul>
+                </section>
+                ```
+        }
+    )
+
+    region upload (
+        name: Upload a bill
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            icon: fa-cloud-upload
+        }
+        source {
+            htmlCode:
+                ```html
+                <div class="bd-dropzone is-disabled" role="button" tabindex="0" aria-disabled="true"
+                     aria-describedby="bd-dropzone-hint">
+                    <span class="bd-dropzone__icon fa fa-cloud-upload" aria-hidden="true"></span>
+                    <p class="bd-dropzone__title">Drop a bill image here, or click to choose</p>
+                    <p class="bd-dropzone__hint" id="bd-dropzone-hint">JPG or PNG photo or scan of a K-Electric, LESCO or IESCO bill. On a phone you can take a photo. Uploading is coming soon.</p>
+                    <span class="bd-badge bd-badge--warn">Coming soon</span>
+                </div>
+                ```
+        }
+    )
+
+    region recent-bills (
+        name: Recent bills
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            icon: fa-clock-o
+        }
+        source {
+            htmlCode:
+                ```html
+                <div class="bd-placeholder">
+                    <span class="bd-placeholder__icon fa fa-clock-o" aria-hidden="true"></span>
+                    <div>
+                        <h2 class="bd-placeholder__title">Your recent bills will appear here</h2>
+                        <p class="bd-muted">Each bill shows as a card with the provider, billing month, amount payable and its check status.</p>
+                        <div class="bd-row bd-mt-3" aria-label="Status badge examples">
+                            <span class="bd-badge bd-badge--ok">Checked</span>
+                            <span class="bd-badge bd-badge--warn">Needs review</span>
+                            <span class="bd-badge bd-badge--estimate">Estimate</span>
+                        </div>
+                    </div>
+                </div>
+                ```
         }
     )
 
 )
-

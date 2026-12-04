@@ -14,5 +14,68 @@ breadcrumb breadcrumb (
         }
     )
 
-)
+    entry bill (
+        name: Bill Detail
+        pageNumber: 2
+        appearance {
+            parentEntry: @home
+        }
+        execution {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 2
+            }
+        }
+    )
 
+    entry ask (
+        name: Ask
+        pageNumber: 3
+        appearance {
+            parentEntry: @home
+        }
+        execution {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 3
+            }
+        }
+    )
+
+    entry batch (
+        name: Batch to CSV
+        pageNumber: 4
+        appearance {
+            parentEntry: @home
+        }
+        execution {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 4
+            }
+        }
+    )
+
+    entry admin (
+        name: Admin
+        pageNumber: 5
+        appearance {
+            parentEntry: @home
+        }
+        execution {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 5
+            }
+        }
+    )
+
+)

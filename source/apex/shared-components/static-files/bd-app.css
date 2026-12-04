@@ -104,6 +104,7 @@
    2. Utilities
    -------------------------------------------------------------------------- */
 .bd-muted { color: var(--bd-text-muted); }
+.bd-mt-3 { margin-top: var(--bd-space-3); }
 .bd-num {
     font-family: var(--bd-font-num);
     font-variant-numeric: tabular-nums;

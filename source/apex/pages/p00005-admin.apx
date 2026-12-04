@@ -1,0 +1,64 @@
+page 5 (
+    name: Admin
+    alias: ADMIN
+    title: Admin - Utility Bill Decoder
+    pageGroup: @administration
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: #DEFAULT#
+        }
+        source {
+            breadcrumb: @breadcrumb
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region admin (
+        name: Settings and diagnostics
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            icon: fa-gears
+        }
+        source {
+            htmlCode:
+                ```html
+                <div class="bd-placeholder">
+                    <span class="bd-placeholder__icon fa fa-gears" aria-hidden="true"></span>
+                    <div>
+                        <h2 class="bd-placeholder__title">Configuration and the AI log</h2>
+                        <p class="bd-muted">Administration tools for the decoder:</p>
+                        <ul class="bd-placeholder__list">
+                            <li>Model configuration</li>
+                            <li>API key status: set or missing (the key itself is never shown)</li>
+                            <li>A connectivity test button</li>
+                            <li>An interactive report of the LLM call log</li>
+                            <li>Export of the AI trajectory as JSON</li>
+                        </ul>
+                    </div>
+                </div>
+                ```
+        }
+    )
+
+)
