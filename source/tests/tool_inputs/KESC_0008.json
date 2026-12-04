@@ -1,0 +1,558 @@
+{
+ "layout_family": "A",
+ "layout_reason": "Orange K-Electric layout with Bill Calculation block.",
+ "image_quality": {
+  "readable": true,
+  "issues": [],
+  "notes": "Synthetic tool input built from the hand-checked fixture."
+ },
+ "language_notes": null,
+ "fields": {
+  "provider": {
+   "value": "KE",
+   "printed_text": "K-Electric",
+   "evidence": "Header logo: K-Electric",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "tariff": {
+   "value": "A1-R",
+   "printed_text": "A1-R",
+   "evidence": "Customer Information > Tariff: A1-R",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "sanctioned_load_kw": {
+   "value": 3,
+   "printed_text": "3",
+   "evidence": "Customer Information > Sanc Load: 3",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "bill_month": {
+   "value": "2026-04",
+   "printed_text": "Apr-26",
+   "evidence": "Header > Bill Month: Apr-26",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "reading_date": {
+   "value": "2026-04-03",
+   "printed_text": "03-Apr-26",
+   "evidence": "Bill Calculation header > Reading Date: 03-Apr-26",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "issue_date": {
+   "value": "2026-04-07",
+   "printed_text": "07-Apr-2026",
+   "evidence": "Header > Issue Date: 07-Apr-2026",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "due_date": {
+   "value": "2026-04-21",
+   "printed_text": "21st Apr 2026",
+   "evidence": "Due Date tile: 21st Apr 2026",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "previous_reading": {
+   "value": 8819,
+   "printed_text": "8819",
+   "evidence": "Meter > Previous Reading: 8819",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "current_reading": {
+   "value": 8970,
+   "printed_text": "8970",
+   "evidence": "Meter > Current Reading: 8970",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "units_consumed": {
+   "value": 151,
+   "printed_text": "151 units",
+   "evidence": "Current Month tile: 151 units",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "total_charges": {
+   "value": 2860.62,
+   "printed_text": "2,860.62",
+   "evidence": "Bill Calculation > Electricity Charges: 2,860.62",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "total_taxes": {
+   "value": 569.62,
+   "printed_text": "569.62",
+   "evidence": "Bill Calculation > Taxes and Duties: 569.62",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "current_bill": {
+   "value": 3430.24,
+   "printed_text": "Rs. 3,430.24",
+   "evidence": "Electricity Charges for current month: Rs. 3,430.24",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "arrears": {
+   "value": -0.53,
+   "printed_text": "Rs. -0.53",
+   "evidence": "Previous Dues tile: Rs. -0.53",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "payable_within_due_date": {
+   "value": 3430,
+   "printed_text": "Rs. 3,430",
+   "evidence": "Amount Due tile: Rs. 3,430",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "payable_after_due_date": {
+   "value": 3716,
+   "printed_text": "Rs. 3,716",
+   "evidence": "Amount Payable after due date: Rs. 3,716",
+   "confidence": "high",
+   "null_reason": null
+  }
+ },
+ "meter_registers": [
+  {
+   "name": "Energy",
+   "mf": null,
+   "previous_text": "8819",
+   "previous": 8819,
+   "current_text": "8970",
+   "current": 8970,
+   "units_text": "151",
+   "units": 151,
+   "mdi": null,
+   "confidence": "high"
+  }
+ ],
+ "charge_lines": [
+  {
+   "seq": 1,
+   "printed_label": "Fixed Charges",
+   "section": "Bill Calculation",
+   "type": "fixed",
+   "units": null,
+   "rate": null,
+   "amount_text": "900.00",
+   "amount": 900.0,
+   "confidence": "high"
+  },
+  {
+   "seq": 2,
+   "printed_label": "Variable Upto 100 Units (Protected)",
+   "section": "Bill Calculation",
+   "type": "energy",
+   "units": null,
+   "rate": null,
+   "amount_text": "1,054.00",
+   "amount": 1054.0,
+   "confidence": "high"
+  },
+  {
+   "seq": 3,
+   "printed_label": "Variable Upto 200 Units (Protected)",
+   "section": "Bill Calculation",
+   "type": "energy",
+   "units": null,
+   "rate": null,
+   "amount_text": "663.51",
+   "amount": 663.51,
+   "confidence": "high"
+  },
+  {
+   "seq": 4,
+   "printed_label": "Uniform Quarterly Adjustment",
+   "section": "Bill Calculation",
+   "type": "quarterly_adjustment",
+   "units": null,
+   "rate": null,
+   "amount_text": "52.91",
+   "amount": 52.91,
+   "confidence": "high"
+  },
+  {
+   "seq": 5,
+   "printed_label": "FCA :Feb-26",
+   "section": "Bill Calculation",
+   "type": "fpa",
+   "units": 88,
+   "rate": 1.4235,
+   "amount_text": "125.27",
+   "amount": 125.27,
+   "confidence": "high"
+  },
+  {
+   "seq": 6,
+   "printed_label": "Additional Surcharge (PHL)",
+   "section": "Bill Calculation",
+   "type": "surcharge",
+   "units": null,
+   "rate": null,
+   "amount_text": "64.93",
+   "amount": 64.93,
+   "confidence": "high"
+  }
+ ],
+ "tax_lines": [
+  {
+   "seq": 1,
+   "printed_label": "Electricity Duty",
+   "section": "Bill Calculation",
+   "type": "electricity_duty",
+   "amount_text": "29.41",
+   "amount": 29.41,
+   "confidence": "high"
+  },
+  {
+   "seq": 2,
+   "printed_label": "Sales Tax u/s 3(1)",
+   "section": "Bill Calculation",
+   "type": "gst",
+   "amount_text": "520.21",
+   "amount": 520.21,
+   "confidence": "high"
+  },
+  {
+   "seq": 3,
+   "printed_label": "MUCT (KMC)",
+   "section": "Bill Calculation",
+   "type": "municipal_tax",
+   "amount_text": "20.00",
+   "amount": 20.0,
+   "confidence": "high"
+  }
+ ],
+ "summary_lines": [
+  {
+   "printed_label": "Electricity Charges",
+   "kind": "charges_subtotal",
+   "amount_text": "2,860.62",
+   "amount": 2860.62,
+   "confidence": "high"
+  },
+  {
+   "printed_label": "Taxes and Duties",
+   "kind": "tax_subtotal",
+   "amount_text": "569.62",
+   "amount": 569.62,
+   "confidence": "high"
+  },
+  {
+   "printed_label": "Electricity Charges for current month",
+   "kind": "current_bill",
+   "amount_text": "3,430.24",
+   "amount": 3430.24,
+   "confidence": "high"
+  },
+  {
+   "printed_label": "Previous Dues",
+   "kind": "previous_dues",
+   "amount_text": "-0.53",
+   "amount": -0.53,
+   "confidence": "high"
+  }
+ ],
+ "history": [
+  {
+   "month_label_as_printed": "Apr",
+   "period": "2025-04",
+   "is_current_month": false,
+   "units_text": "141",
+   "units": 141,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "May",
+   "period": "2025-05",
+   "is_current_month": false,
+   "units_text": "138",
+   "units": 138,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "Jun",
+   "period": "2025-06",
+   "is_current_month": false,
+   "units_text": "197",
+   "units": 197,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "Jul",
+   "period": "2025-07",
+   "is_current_month": false,
+   "units_text": "239",
+   "units": 239,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "Aug",
+   "period": "2025-08",
+   "is_current_month": false,
+   "units_text": "203",
+   "units": 203,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "Sep",
+   "period": "2025-09",
+   "is_current_month": false,
+   "units_text": "176",
+   "units": 176,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "Oct",
+   "period": "2025-10",
+   "is_current_month": false,
+   "units_text": "173",
+   "units": 173,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "Nov",
+   "period": "2025-11",
+   "is_current_month": false,
+   "units_text": "187",
+   "units": 187,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "Dec",
+   "period": "2025-12",
+   "is_current_month": false,
+   "units_text": "124",
+   "units": 124,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "Jan",
+   "period": "2026-01",
+   "is_current_month": false,
+   "units_text": "96",
+   "units": 96,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "Feb",
+   "period": "2026-02",
+   "is_current_month": false,
+   "units_text": "88",
+   "units": 88,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "Mar",
+   "period": "2026-03",
+   "is_current_month": false,
+   "units_text": "115",
+   "units": 115,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "Apr",
+   "period": "2026-04",
+   "is_current_month": true,
+   "units_text": "151",
+   "units": 151,
+   "bill_text": null,
+   "bill_amount": null,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  }
+ ],
+ "history_source": "bar_chart",
+ "payments": [
+  {
+   "month_label_as_printed": "03/26",
+   "period": "2026-03",
+   "billed_text": "2,577.31",
+   "billed_amount": 2577.31,
+   "pay_date_text": "16-Mar-26",
+   "payment_text": "2,577.00",
+   "payment_amount": 2577.0,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "02/26",
+   "period": "2026-02",
+   "billed_text": "2,782.51",
+   "billed_amount": 2782.51,
+   "pay_date_text": "19-Feb-26",
+   "payment_text": "2,783.00",
+   "payment_amount": 2783.0,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "01/26",
+   "period": "2026-01",
+   "billed_text": "2,780.55",
+   "billed_amount": 2780.55,
+   "pay_date_text": "15-Jan-26",
+   "payment_text": "2,780.00",
+   "payment_amount": 2780.0,
+   "confidence": "high"
+  }
+ ],
+ "late_payment": {
+  "tiers": [
+   {
+    "label": "Late Payment Surcharge (5%)",
+    "rate_text": "5%",
+    "surcharge_text": "143.03",
+    "surcharge_amount": 143.03,
+    "payable_text": "Rs.3,574",
+    "payable_amount": 3574,
+    "window_text": "from 22-Apr - 24-Apr with 5% LPS",
+    "confidence": "high"
+   },
+   {
+    "label": "Late Payment Surcharge (10%)",
+    "rate_text": "10%",
+    "surcharge_text": "286.06",
+    "surcharge_amount": 286.06,
+    "payable_text": "Rs.3,716",
+    "payable_amount": 3716,
+    "window_text": "after 24-Apr-26 with 10% LPS",
+    "confidence": "high"
+   }
+  ],
+  "not_to_be_paid": false,
+  "evidence": "Bill Calculation LPS rows / Amount Due tile"
+ },
+ "fpa_reference": {
+  "month": "2026-02",
+  "month_text": "Feb-26",
+  "units": 88,
+  "rate": 1.4235,
+  "amount_text": "125.27",
+  "amount": 125.27,
+  "source": "charge_line_label",
+  "source_text_translated": null,
+  "evidence": "Bill Calculation > FCA :Feb-26",
+  "confidence": "high"
+ },
+ "subsidy_note": {
+  "present": false,
+  "amount_text": null,
+  "amount": null,
+  "text_translated": null,
+  "evidence": null
+ },
+ "net_metering_indicators": [],
+ "customer_type": "STAR",
+ "category": null,
+ "tariff_category": null,
+ "connection_status": null,
+ "percent_split": {
+  "energy_pct": null,
+  "tax_pct": null,
+  "evidence": null
+ },
+ "redacted_fields": [
+  "name_and_address",
+  "account_number"
+ ],
+ "handwriting_present": false,
+ "stamps_present": true,
+ "reread_fields": [],
+ "reading_notes": "Level 1 matches the golden example in build brief 1.2 exactly; every value re-read from the image."
+}

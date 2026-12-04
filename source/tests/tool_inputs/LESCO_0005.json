@@ -1,0 +1,485 @@
+{
+ "layout_family": "E",
+ "layout_reason": "LESCO new format phone photo (net metering or commercial).",
+ "image_quality": {
+  "readable": true,
+  "issues": [
+   "perspective",
+   "overprint_misaligned"
+  ],
+  "notes": "Synthetic tool input built from the hand-checked fixture."
+ },
+ "language_notes": "Yellow Urdu notes translated.",
+ "fields": {
+  "provider": {
+   "value": "LESCO",
+   "printed_text": "LESCO",
+   "evidence": "Header logo: LESCO",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "tariff": {
+   "value": "A-1b(03)T",
+   "printed_text": "A-1b(03)T",
+   "evidence": "CONSUMER DETAIL > Tariff: A-1b(03)T",
+   "confidence": "medium",
+   "null_reason": null
+  },
+  "sanctioned_load_kw": {
+   "value": 10,
+   "printed_text": "10 KW",
+   "evidence": "CONSUMER DETAIL > SAN LOAD: 10 KW",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "bill_month": {
+   "value": "2026-07",
+   "printed_text": "JUL 26",
+   "evidence": "BILL MONTH box > BILL MONTH: JUL 26",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "reading_date": {
+   "value": "2026-07-17",
+   "printed_text": "17 JUL 26",
+   "evidence": "BILL MONTH box > READING DATE: 17 JUL 26",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "issue_date": {
+   "value": "2026-07-20",
+   "printed_text": "20 JUL 26",
+   "evidence": "BILL MONTH box > ISSUE DATE: 20 JUL 26",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "due_date": {
+   "value": "2026-07-30",
+   "printed_text": "30 JUL 26",
+   "evidence": "BILL MONTH box > DUE DATE: 30 JUL 26",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "previous_reading": {
+   "value": null,
+   "printed_text": null,
+   "evidence": "Meter rows: 4 registers printed",
+   "confidence": "high",
+   "null_reason": "multiple_registers"
+  },
+  "current_reading": {
+   "value": null,
+   "printed_text": null,
+   "evidence": "Meter rows: 4 registers printed",
+   "confidence": "high",
+   "null_reason": "multiple_registers"
+  },
+  "units_consumed": {
+   "value": null,
+   "printed_text": null,
+   "evidence": "No single billed-units figure printed",
+   "confidence": "low",
+   "null_reason": "not_printed"
+  },
+  "total_charges": {
+   "value": null,
+   "printed_text": null,
+   "evidence": "No printed charges subtotal matching the charge lines",
+   "confidence": "high",
+   "null_reason": "not_printed"
+  },
+  "total_taxes": {
+   "value": 3358.23,
+   "printed_text": "3,358.23",
+   "evidence": "BILL CHARGES BREAKDOWN > Taxes: 3,358.23",
+   "confidence": "medium",
+   "null_reason": null
+  },
+  "current_bill": {
+   "value": 20726,
+   "printed_text": "20,726",
+   "evidence": "BILL CHARGES BREAKDOWN > Current Bill: 20,726",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "arrears": {
+   "value": -75496,
+   "printed_text": "-75,496",
+   "evidence": "Right column > Arrears: -75,496",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "payable_within_due_date": {
+   "value": -54770,
+   "printed_text": "54,770CR",
+   "evidence": "PAYABLE WITHIN DUE DATE: 54,770CR",
+   "confidence": "high",
+   "null_reason": null
+  },
+  "payable_after_due_date": {
+   "value": null,
+   "printed_text": "NOT TO BE PAID",
+   "evidence": "PAYABLE AFTER DUE DATE: NOT TO BE PAID",
+   "confidence": "medium",
+   "null_reason": "not_printed"
+  }
+ },
+ "meter_registers": [
+  {
+   "name": "row 1",
+   "mf": 1,
+   "previous_text": "11561",
+   "previous": 11561,
+   "current_text": "12578",
+   "current": 12578,
+   "units_text": "1017",
+   "units": 1017,
+   "mdi": null,
+   "confidence": "high"
+  },
+  {
+   "name": "row 2",
+   "mf": 1,
+   "previous_text": "3260",
+   "previous": 3260,
+   "current_text": "3562",
+   "current": 3562,
+   "units_text": "302",
+   "units": 302,
+   "mdi": null,
+   "confidence": "high"
+  },
+  {
+   "name": "row 3",
+   "mf": 1,
+   "previous_text": "21822",
+   "previous": 21822,
+   "current_text": "22859",
+   "current": 22859,
+   "units_text": "1037",
+   "units": 1037,
+   "mdi": null,
+   "confidence": "high"
+  },
+  {
+   "name": "row 4",
+   "mf": 1,
+   "previous_text": "5",
+   "previous": 5,
+   "current_text": "5",
+   "current": 5,
+   "units_text": null,
+   "units": null,
+   "mdi": null,
+   "confidence": "high"
+  }
+ ],
+ "charge_lines": [
+  {
+   "seq": 1,
+   "printed_label": "Total Electricity Charges",
+   "section": "BILL CHARGES BREAKDOWN",
+   "type": "energy",
+   "units": null,
+   "rate": null,
+   "amount_text": "17,367.77",
+   "amount": 17367.77,
+   "confidence": "medium"
+  },
+  {
+   "seq": 2,
+   "printed_label": "Subsidies",
+   "section": "BILL CHARGES BREAKDOWN",
+   "type": "subsidy",
+   "units": null,
+   "rate": null,
+   "amount_text": null,
+   "amount": null,
+   "confidence": "medium"
+  }
+ ],
+ "tax_lines": [],
+ "summary_lines": [
+  {
+   "printed_label": "Net Electricity Charges",
+   "kind": "net_charges",
+   "amount_text": "17,367.77",
+   "amount": 17367.77,
+   "confidence": "high"
+  },
+  {
+   "printed_label": "Current Bill",
+   "kind": "current_bill",
+   "amount_text": "20,726",
+   "amount": 20726,
+   "confidence": "high"
+  },
+  {
+   "printed_label": "Arrears",
+   "kind": "arrears",
+   "amount_text": "-75,496",
+   "amount": -75496,
+   "confidence": "high"
+  },
+  {
+   "printed_label": "Grand Total",
+   "kind": "grand_total",
+   "amount_text": "54,770CR",
+   "amount": -54770,
+   "confidence": "high"
+  }
+ ],
+ "history": [
+  {
+   "month_label_as_printed": "JUL 25",
+   "period": "2025-07",
+   "is_current_month": false,
+   "units_text": "781",
+   "units": 781,
+   "bill_text": "35,552CR",
+   "bill_amount": -35552,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "medium"
+  },
+  {
+   "month_label_as_printed": "AUG 25",
+   "period": "2025-08",
+   "is_current_month": false,
+   "units_text": "225",
+   "units": 225,
+   "bill_text": "21,364CR",
+   "bill_amount": -21364,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "SEP 25",
+   "period": "2025-09",
+   "is_current_month": false,
+   "units_text": "-142",
+   "units": -142,
+   "bill_text": "22,475CR",
+   "bill_amount": -22475,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "OCT 25",
+   "period": "2025-10",
+   "is_current_month": false,
+   "units_text": "-176",
+   "units": -176,
+   "bill_text": "21,274CR",
+   "bill_amount": -21274,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "NOV 25",
+   "period": "2025-11",
+   "is_current_month": false,
+   "units_text": "-440",
+   "units": -440,
+   "bill_text": "20,094CR",
+   "bill_amount": -20094,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "DEC 25",
+   "period": "2025-12",
+   "is_current_month": false,
+   "units_text": "-162",
+   "units": -162,
+   "bill_text": "29,501CR",
+   "bill_amount": -29501,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "JAN 26",
+   "period": "2026-01",
+   "is_current_month": false,
+   "units_text": "359",
+   "units": 359,
+   "bill_text": "8,052CR",
+   "bill_amount": -8052,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "medium"
+  },
+  {
+   "month_label_as_printed": "FEB 26",
+   "period": "2026-02",
+   "is_current_month": false,
+   "units_text": "-809",
+   "units": -809,
+   "bill_text": "6,686CR",
+   "bill_amount": -6686,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "MAR 26",
+   "period": "2026-03",
+   "is_current_month": false,
+   "units_text": "-818",
+   "units": -818,
+   "bill_text": "38,209CR",
+   "bill_amount": -38209,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "APR 26",
+   "period": "2026-04",
+   "is_current_month": false,
+   "units_text": "-402",
+   "units": -402,
+   "bill_text": "34,226CR",
+   "bill_amount": -34226,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "MAY 26",
+   "period": "2026-05",
+   "is_current_month": false,
+   "units_text": "-1955",
+   "units": -1955,
+   "bill_text": "30,243CR",
+   "bill_amount": -30243,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  },
+  {
+   "month_label_as_printed": "JUN 26",
+   "period": "2026-06",
+   "is_current_month": false,
+   "units_text": "-152",
+   "units": -152,
+   "bill_text": "75,496CR",
+   "bill_amount": -75496,
+   "payment_text": null,
+   "payment_amount": null,
+   "adjustment_text": null,
+   "adjustment_amount": null,
+   "status": null,
+   "confidence": "high"
+  }
+ ],
+ "history_source": "table",
+ "payments": [],
+ "late_payment": {
+  "tiers": [
+   {
+    "label": "Payable after due date Upto 03/08/26",
+    "rate_text": null,
+    "surcharge_text": "0",
+    "surcharge_amount": 0,
+    "payable_text": "NOT TO BE PAID",
+    "payable_amount": null,
+    "window_text": "after due date Upto 03/08/26",
+    "confidence": "high"
+   },
+   {
+    "label": "Payable after due date After 03/08/26",
+    "rate_text": null,
+    "surcharge_text": "0",
+    "surcharge_amount": 0,
+    "payable_text": "NOT TO BE PAID",
+    "payable_amount": null,
+    "window_text": "after due date After 03/08/26",
+    "confidence": "high"
+   }
+  ],
+  "not_to_be_paid": true,
+  "evidence": "Right panel: L.P SURCHARGE / PAYABLE AFTER DUE DATE"
+ },
+ "fpa_reference": {
+  "month": null,
+  "month_text": null,
+  "units": null,
+  "rate": null,
+  "amount_text": null,
+  "amount": null,
+  "source": "none",
+  "source_text_translated": null,
+  "evidence": "No Total FPA row and no FPA Urdu note printed on this bill (yellow box area is empty).",
+  "confidence": "high"
+ },
+ "subsidy_note": {
+  "present": false,
+  "amount_text": null,
+  "amount": null,
+  "text_translated": null,
+  "evidence": null
+ },
+ "net_metering_indicators": [
+  "\"NET METERING CONNECTION\" printed in METER INFO",
+  "Four register rows in METER INFO (three energy registers plus a 5 -> 5 row)",
+  "Payable within due date and Grand Total printed '54770CR'",
+  "Payable after due date printed 'NOT TO BE PAID'",
+  "Negative units and negative bills in bill history; tariff A-1b(03)T"
+ ],
+ "customer_type": null,
+ "category": null,
+ "tariff_category": "DOMESTIC",
+ "connection_status": null,
+ "percent_split": {
+  "energy_pct": null,
+  "tax_pct": null,
+  "evidence": null
+ },
+ "redacted_fields": [
+  "name_and_address",
+  "account_number"
+ ],
+ "handwriting_present": false,
+ "stamps_present": false,
+ "reread_fields": [],
+ "reading_notes": "Phone photo of the light-blue net-metering bill. Values are overprinted out of register with the form: in BILL CHARGES BREAKDOWN the printed numbers sit about half a row above their labels and one label (Subsidies) has no value. Mapping used (verified by arithmetic): Total Electricity Charges 17,367.77; Subsidies blank; Net Electricity Charges 17,367.77; Taxes 3,358.23; Current Bill 20726; Grand Total 54770CR. Check: 17,367.77 + 3,358.23 = 20,726; 20,726 + (-75,496) = -54,770."
+}
