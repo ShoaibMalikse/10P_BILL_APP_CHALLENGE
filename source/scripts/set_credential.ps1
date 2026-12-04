@@ -1,8 +1,11 @@
 <#
-  set_credential.ps1 - create or refresh the APEX Web Credential BD_ANTHROPIC
-  (HTTP header x-api-key) in workspace BILLCLG from ANTHROPIC_API_KEY in .env.
+  set_credential.ps1 - create or refresh the APEX Web Credentials for the LLM
+  providers in workspace BILLCLG from .env:
+      ANTHROPIC_API_KEY -> BD_ANTHROPIC  (HTTP header x-api-key)
+      GEMINI_API_KEY    -> BD_GEMINI     (HTTP header x-goog-api-key)
+  A provider whose key is missing or still a placeholder is skipped.
 
-  The key is never printed or committed. It is written only to a temp script
+  Keys are never printed or committed. They are written only to a temp script
   that is deleted right after SQLcl runs. Re-runnable.
 
   Usage:  ./source/scripts/set_credential.ps1 [-EnvFile .env]
@@ -11,21 +14,26 @@ param([string]$EnvFile)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 if (-not $EnvFile) { $EnvFile = Join-Path $repo '.env' }
-if (-not (Test-Path $EnvFile)) { throw "No .env at $EnvFile. Copy source/.env.example to .env and set ANTHROPIC_API_KEY." }
+if (-not (Test-Path $EnvFile)) { throw "No .env at $EnvFile. Copy source/.env.example to .env and set GEMINI_API_KEY and/or ANTHROPIC_API_KEY." }
 
-$key = $null; $ws = 'BILLCLG'
+$providers = @(
+    @{ Var = 'ANTHROPIC_API_KEY'; Static = 'BD_ANTHROPIC'; Header = 'x-api-key' },
+    @{ Var = 'GEMINI_API_KEY';    Static = 'BD_GEMINI';    Header = 'x-goog-api-key' }
+)
+$vals = @{}; $ws = 'BILLCLG'
 foreach ($line in Get-Content $EnvFile) {
-    if ($line -match '^\s*ANTHROPIC_API_KEY\s*=\s*(.+?)\s*$') { $key = $Matches[1].Trim('"', "'") }
-    if ($line -match '^\s*APEX_WORKSPACE\s*=\s*(.+?)\s*$')    { $ws  = $Matches[1].Trim('"', "'") }
+    if ($line -match '^\s*([A-Z_]+)\s*=\s*(.*?)\s*$') { $vals[$Matches[1]] = $Matches[2].Trim('"', "'") }
 }
-if (-not $key -or $key -eq 'your-api-key-here') { throw 'ANTHROPIC_API_KEY is missing or still the placeholder in .env' }
-if ($key -match "'") { throw 'ANTHROPIC_API_KEY contains a quote character' }
+if ($vals['APEX_WORKSPACE']) { $ws = $vals['APEX_WORKSPACE'] }
 
-$sql = @"
-set feedback off
-set serveroutput on
+$blocks = @()
+foreach ($p in $providers) {
+    $key = $vals[$p.Var]
+    if (-not $key -or $key -like 'your-*') { Write-Host "skip $($p.Static): $($p.Var) not set"; continue }
+    if ($key -match "'") { throw "$($p.Var) contains a quote character" }
+    $blocks += @"
 declare
-    c_static constant varchar2(30) := 'BD_ANTHROPIC';
+    c_static constant varchar2(30) := '$($p.Static)';
     l_exists number;
 begin
     apex_util.set_security_group_id(apex_util.find_security_group_id(p_workspace => '$ws'));
@@ -41,13 +49,16 @@ begin
     end if;
     apex_credential.set_persistent_credentials(
         p_credential_static_id => c_static,
-        p_client_id            => 'x-api-key',
+        p_client_id            => '$($p.Header)',
         p_client_secret        => '$key');
     commit;
     dbms_output.put_line('Web Credential ' || c_static || ' set in workspace $ws');
 end;
 /
 "@
+}
+if ($blocks.Count -eq 0) { throw 'No API key found in .env (GEMINI_API_KEY or ANTHROPIC_API_KEY)' }
+$sql = "set feedback off`nset serveroutput on`n" + ($blocks -join "`n")
 
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("bdcred_" + [guid]::NewGuid().ToString('N') + '.sql')
 try {
@@ -61,5 +72,5 @@ try {
     cmd /c "`"$sqlBin`" -thin -S -name $conn < `"$runner`" 2>nul"
 } finally {
     Remove-Item $tmp, ($tmp + '.run') -ErrorAction SilentlyContinue
-    $key = $null
+    $vals = $null; $sql = $null; $blocks = $null
 }
