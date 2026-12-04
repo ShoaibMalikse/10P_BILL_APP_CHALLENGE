@@ -73,6 +73,18 @@ source/docs/ai-trajectory/
 - Parse `tool_use.input` with a JSON parser. Never string-match it.
 - Images: base64 with no newlines, about 5 MB each.
 
+## Token budget policy (user priority, 2026-12-04)
+
+**Saving tokens comes first.** The user's weekly limit must last until the deadline.
+- **At most one subagent at a time**, and only for a self-contained task too big to do inline (roughly more than 3 files). Small fixes, checks, commits and edits under about 150 lines are done inline by the orchestrator.
+- **Model choice:**
+  - `bd-db-engineer`, `bd-apex-ui` and `bd-verifier` run on **Sonnet** (set in their frontmatter).
+  - Use **Haiku** for read-only lookups.
+  - Use Opus only for vision ground truth (`bd-fixture-author`) or prompt design (`bd-prompt-engineer`), and only when it is truly needed.
+- **Briefs are short.** Point at files instead of restating them. Workers must not re-read files they have already read, and reports are 25 lines or fewer.
+- Prefer resuming an existing worker over starting a new one, because a resumed worker keeps its context.
+- Don't run a separate verifier agent. The orchestrator re-runs the test suites itself, which is cheaper.
+
 ## Multi-agent workflow
 
 This session is the **orchestrator**. Specialist workers are defined in `.claude/agents/`.
@@ -80,7 +92,7 @@ This session is the **orchestrator**. Specialist workers are defined in `.claude
 - Workers never commit. The orchestrator reviews, runs `bd-verifier`, and commits.
 - Only `bd-apex-ui` runs `apex import`. Only `bd-db-engineer` compiles packages it owns.
 - The shared contracts are `source/db/01_ddl.sql` and the package specs (`*.pks`). They change only through the orchestrator or the worker that owns them, and any change is announced in the worker's report.
-- Work runs in waves. Every task in a wave must be independent; a dependent task waits for the next wave.
+- Work runs sequentially, one worker at a time (see the token policy).
 
 ## Status
 
