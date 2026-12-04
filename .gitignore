@@ -1,0 +1,17 @@
+# secrets
+.env
+*.env.local
+wallet/
+*.sso
+*.p12
+cwallet*
+ewallet*
+# logs / scratch
+*.log
+tmp/
+scratch/
+data/**/output/
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
