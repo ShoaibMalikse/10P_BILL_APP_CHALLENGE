@@ -33,26 +33,27 @@ It runs on Oracle APEX 26.2, which supports APEXlang, with ORDS and Oracle AI Da
 
 ## Environment and commands
 
-- **SQLcl 26.1.2** is at `C:\Oracle_SqlCl\sqlcl\bin\sql`, with JDK 17. Git Bash is available, but Docker isn't installed.
-- **SQLcl quirk on this machine:** SQLcl dies with "Unable to establish loopback connection" unless it gets a short socket temp dir. Always set:
-  `$env:JAVA_TOOL_OPTIONS="-Djdk.net.unixdomain.tmpdir=C:\Users\shoaib.hameed\.sqt"`
-- Running SQLcl non-interactively:
-  - From PowerShell, piping strings into `sql` adds a BOM that breaks the first command. Use `cmd /c "sql -S -name billclg < script.sql"` instead.
-  - From Git Bash, stdin redirection fails with "Incorrect function", so use the PowerShell form.
-- The local DB is Oracle AI Database Free 26ai (service `FREEPDB1`, port 1521, host `SHOAIB-MALIK`). ORDS also runs locally.
-- APEXlang commands (SQLcl `apex` command group):
-  - `apex validate -input <dir>`
-  - `apex import -input <dir>`
-  - `apex export -applicationid 102 -exptype APEXLANG -dir <dir>`
-  - `apex list -applicationid 102`
-  - `apex export-static-files -woi <ws>`
+- **Use SQLcl 26.3.2** at `C:\Oracle_SqlCl\sqlcl-new\sqlclin\sql.exe`. The older 26.1.2 on PATH cannot validate or import APEX 26.2 APEXlang (INVALID_VERSION).
+- The saved connection is `billclg` (the password lives only in SQLcl's connection store). Always connect with `-thin`, because the local Oracle home makes SQLcl pick an incompatible OCI driver otherwise.
+- **Run all SQL through `source/scripts/sql.ps1`**. It handles the JDK socket-temp-dir workaround, avoids the PowerShell BOM problem, runs from the repo root, and returns SQLcl's exit code.
+  - `./source/scripts/sql.ps1 -File source/db/01_ddl.sql`
+  - `./source/scripts/sql.ps1 -Cmd "select 1 from dual;"`
+- APEXlang loop (workspace `BILLCLG`, app 102):
+  - Validate: `./source/scripts/sql.ps1 -Cmd "apex validate -input source/apex -workspace BILLCLG"`
+  - Import: `./source/scripts/sql.ps1 -Cmd "apex import -input source/apex -workspace BILLCLG"`
+  - Export: `./source/scripts/sql.ps1 -Cmd "apex export -applicationid 102 -exptype APEXLANG -dir tmp/exp -skipexportdate"`, then diff it against `source/apex`. The `-dir` must be on the D: drive, because exporting across drives fails with "'other' has different root".
+- `apex validate` rejects unknown properties, so never guess APEXlang syntax. Copy it from existing `.apx` files, or build the component in App Builder, export it and read the result.
+- Versions: APEX 26.2.0, ORDS 26.3.1, DB 23.26.1 (Oracle AI Database 26ai Free), JDK 17.
+- The local DB is FREEPDB1 on localhost:1521. BILLCLG has the DBA role. The APEX engine schema is `APEX_260200`. ORDS runs locally.
+- Outbound HTTPS to `api.anthropic.com` works with `p_wallet_path => 'system:'` once `source/db/00_admin_prereqs.sql` (already applied) has granted the ACL.
+- `APEX_AI.GENERATE` and `APEX_AI.CHAT` in 26.2 support `p_attachments`, `p_tools` and `p_model`.
 
 ## Layout (target)
 
 ```
 data/            train/bills, test/bills, test/csv templates (inputs; test files are read-only)
 output/          generated level1.csv, level2.csv
-source/apex/     APEXlang app (source of truth); moved here from the repo root after the round-trip test
+source/apex/     APEXlang app (source of truth)
 source/db/       00_admin_prereqs.sql (DBA), 01_ddl.sql, 02_packages/, 03_ords_module.sql, 04_seed_config.sql, 05_jobs.sql, 99_uninstall.sql
 source/prompts/  versioned LLM prompts
 source/scripts/  install, generate (folder → CSVs via ORDS), validate_csv, export_app
@@ -60,6 +61,15 @@ source/tests/    training-bill fixtures + BD_TEST runner
 source/docs/ai-trajectory/
 ```
 
+## Multi-agent workflow
+
+This session is the **orchestrator**. Specialist workers are defined in `.claude/agents/`.
+- Each worker **owns a set of files**. Two workers never edit the same file.
+- Workers never commit. The orchestrator reviews, runs `bd-verifier`, and commits.
+- Only `bd-apex-ui` runs `apex import`. Only `bd-db-engineer` compiles packages it owns.
+- The shared contracts are `source/db/01_ddl.sql` and the package specs (`*.pks`). They change only through the orchestrator or the worker that owns them, and any change is announced in the worker's report.
+- Work runs in waves. Every task in a wave must be independent; a dependent task waits for the next wave.
+
 ## Status
 
-Discovery (brief §0.3) is in progress. The DB connection to `BILLCLG` is not yet configured.
+Discovery is done. The connection, ACL and APEXlang round trip all work. Wave 1 is in progress (DDL + parsers, prompts, training fixtures, app shell).
