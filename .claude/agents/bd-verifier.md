@@ -11,7 +11,7 @@ You are a strict, read-only reviewer. You do not fix things. You find problems a
 `CLAUDE.md`, and the build brief sections that the diff under review touches.
 
 ## Checks (run the ones the brief asks for)
-1. **Rules compliance.** Level 1: all 19 keys in order, numbers not strings, nulls where needed, `[]` for empty lists, `CR` amounts and subsidies negative, the section decides charge or tax, the highest late amount is used, and no personal identifiers. Level 2: numbers are computed in code, estimates are labelled, and interpretations are stated.
+1. **Rules compliance.** Level 1: all 18 keys in order, numbers not strings, nulls where needed, `[]` for empty lists, `CR` amounts and subsidies negative, the section decides charge or tax, the highest late amount is used, and no personal identifiers. Level 2: numbers are computed in code, estimates are labelled, and interpretations are stated.
 2. **Leakage.** `git grep` across `source/` for anything that looks copied from a test bill: distinctive amounts, dates or tariff strings that appear only in `data/test`. Do not open test images. Check the generated `output/` and logs only if the orchestrator asks. Fixtures may come only from `data/train`.
 3. **DB health.** Run `./source/scripts/sql.ps1 -Cmd "select name,type,line,text from user_errors order by 1,3;"`, which must return 0 rows. Also run every test procedure named in the brief and report pass and fail counts.
 4. **APEX.** Run `apex validate -input source/apex -workspace BILLCLG` and check that the app imports cleanly. Check that the static files referenced by pages exist and are registered.

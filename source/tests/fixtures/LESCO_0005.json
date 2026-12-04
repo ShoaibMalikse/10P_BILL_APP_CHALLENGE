@@ -1,0 +1,78 @@
+{
+  "bill_code": "LESCO_0005",
+  "layout_family": "E",
+  "level1": {
+    "provider": "LESCO",
+    "tariff": "A-1b(03)T",
+    "sanctioned_load_kw": 10,
+    "bill_month": "2026-07",
+    "reading_date": "2026-07-17",
+    "issue_date": "2026-07-20",
+    "due_date": "2026-07-30",
+    "previous_reading": null,
+    "current_reading": null,
+    "units_consumed": null,
+    "charges": [
+      {"type": "energy", "amount": 17367.77}
+    ],
+    "total_charges": null,
+    "taxes": [],
+    "total_taxes": 3358.23,
+    "current_bill": 20726,
+    "arrears": -75496,
+    "payable_within_due_date": -54770,
+    "payable_after_due_date": null
+  },
+  "history": [
+    {"period": "2025-07", "label_printed": "JUL 25", "units": 781, "bill_amount": -35552, "payment_amount": null},
+    {"period": "2025-08", "label_printed": "AUG 25", "units": 225, "bill_amount": -21364, "payment_amount": null},
+    {"period": "2025-09", "label_printed": "SEP 25", "units": -142, "bill_amount": -22475, "payment_amount": null},
+    {"period": "2025-10", "label_printed": "OCT 25", "units": -176, "bill_amount": -21274, "payment_amount": null},
+    {"period": "2025-11", "label_printed": "NOV 25", "units": -440, "bill_amount": -20094, "payment_amount": null},
+    {"period": "2025-12", "label_printed": "DEC 25", "units": -162, "bill_amount": -29501, "payment_amount": null},
+    {"period": "2026-01", "label_printed": "JAN 26", "units": 359, "bill_amount": -8052, "payment_amount": null},
+    {"period": "2026-02", "label_printed": "FEB 26", "units": -809, "bill_amount": -6686, "payment_amount": null},
+    {"period": "2026-03", "label_printed": "MAR 26", "units": -818, "bill_amount": -38209, "payment_amount": null},
+    {"period": "2026-04", "label_printed": "APR 26", "units": -402, "bill_amount": -34226, "payment_amount": null},
+    {"period": "2026-05", "label_printed": "MAY 26", "units": -1955, "bill_amount": -30243, "payment_amount": null},
+    {"period": "2026-06", "label_printed": "JUN 26", "units": -152, "bill_amount": -75496, "payment_amount": null}
+  ],
+  "payments": [],
+  "fpa_reference": {"month": null, "units": null, "rate": null, "amount": null, "source_text": "No Total FPA row and no FPA Urdu note printed on this bill (yellow box area is empty)."},
+  "late_payment_tiers": [
+    {"label": "L.P Surcharge / Payable after due date Upto 03/08/26 (NOT TO BE PAID)", "surcharge_amount": 0, "payable_amount": null},
+    {"label": "L.P Surcharge / Payable after due date After 03/08/26 (NOT TO BE PAID)", "surcharge_amount": 0, "payable_amount": null}
+  ],
+  "net_metering_evidence": [
+    "\"NET METERING CONNECTION\" printed in METER INFO",
+    "Four register rows in METER INFO (three energy registers plus a 5 -> 5 row)",
+    "Payable within due date and Grand Total printed '54770CR'",
+    "Payable after due date printed 'NOT TO BE PAID'",
+    "Negative units and negative bills in bill history; tariff A-1b(03)T"
+  ],
+  "meter_registers": [
+    {"name": "row 1 (unlabelled, MF 1)", "previous": 11561, "current": 12578, "units": 1017, "mdi": null},
+    {"name": "row 2 (unlabelled, MF 1)", "previous": 3260, "current": 3562, "units": 302, "mdi": null},
+    {"name": "row 3 (unlabelled, MF 1)", "previous": 21822, "current": 22859, "units": 1037, "mdi": null},
+    {"name": "row 4 (unlabelled, MF 1, MDI-like)", "previous": 5, "current": 5, "units": null, "mdi": null}
+  ],
+  "_confidence": {
+    "tariff": "medium",
+    "units_consumed": "low",
+    "payable_after_due_date": "medium",
+    "charges": "medium",
+    "total_taxes": "medium",
+    "history[JUL 25]": "medium",
+    "history[JAN 26].units": "medium"
+  },
+  "_notes": [
+    "Phone photo of the light-blue net-metering bill. Values are overprinted out of register with the form: in BILL CHARGES BREAKDOWN the printed numbers sit about half a row above their labels and one label (Subsidies) has no value. Mapping used (verified by arithmetic): Total Electricity Charges 17,367.77; Subsidies blank; Net Electricity Charges 17,367.77; Taxes 3,358.23; Current Bill 20726; Grand Total 54770CR. Check: 17,367.77 + 3,358.23 = 20,726; 20,726 + (-75,496) = -54,770.",
+    "Arrears printed '-75496' above the Arrears label (same shift); equals the JUN 26 history bill.",
+    "Multi-register meter -> previous/current null (decision 1). No single billed-units figure is printed anywhere (registers unlabelled; current month not in history), so units_consumed = null rather than guessing a register or a net. Candidate if a rule is wanted later: register 1 + register 2 - register 3 = 282 (computed, not printed).",
+    "payable_after_due_date null: the after-due-date cells print 'NOT TO BE PAID' with L.P surcharge 0 / 0; no payable amount is printed. Alternative reading would be -54770 (within amount + 0 surcharge).",
+    "Charges per decision 2: energy 17,367.77 only (no subsidy value, no Total FPA row). total_charges null.",
+    "Tariff printed 'A-1b(03)T', overlapping the TARIFF label; SAN LOAD 10, MDI 5, Tariff Category DOMESTIC.",
+    "History JUL 25 row overlaps the column header line: units 781 (no minus visible) and bill -35,552. JAN 26 units 359 shows no minus sign though neighbours are negative; recorded as printed. PAYMENT column blank for all 12 months.",
+    "Meter photos on the right are ignored."
+  ]
+}

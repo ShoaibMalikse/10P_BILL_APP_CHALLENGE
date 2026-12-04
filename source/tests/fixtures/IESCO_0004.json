@@ -1,0 +1,67 @@
+{
+  "bill_code": "IESCO_0004",
+  "layout_family": "B",
+  "level1": {
+    "provider": "IESCO",
+    "tariff": "A-1A(01)",
+    "sanctioned_load_kw": 3,
+    "bill_month": "2026-09",
+    "reading_date": "2026-09-25",
+    "issue_date": "2026-09-26",
+    "due_date": "2026-10-08",
+    "previous_reading": 9301,
+    "current_reading": 9459,
+    "units_consumed": 158,
+    "charges": [
+      {"type": "energy", "amount": 6102},
+      {"type": "subsidy", "amount": -3332},
+      {"type": "fpa", "amount": 267}
+    ],
+    "total_charges": null,
+    "taxes": [],
+    "total_taxes": 498,
+    "current_bill": 3267,
+    "arrears": 0,
+    "payable_within_due_date": 3535,
+    "payable_after_due_date": 3812
+  },
+  "history": [
+    {"period": "2025-09", "label_printed": "Sep25", "units": 20, "bill_amount": 215, "payment_amount": 215, "status": null},
+    {"period": "2025-10", "label_printed": "Oct25", "units": 163, "bill_amount": 1930, "payment_amount": 1930, "status": null},
+    {"period": "2025-11", "label_printed": "Nov25", "units": 148, "bill_amount": 1971, "payment_amount": 1971, "status": null},
+    {"period": "2025-12", "label_printed": "Dec25", "units": 102, "bill_amount": 1357, "payment_amount": 1357, "status": null},
+    {"period": "2026-01", "label_printed": "Jan26", "units": 105, "bill_amount": 1415, "payment_amount": 1415, "status": "EX"},
+    {"period": "2026-02", "label_printed": "Feb26", "units": 116, "bill_amount": 2016, "payment_amount": 2016, "status": null},
+    {"period": "2026-03", "label_printed": "Mar26", "units": 104, "bill_amount": 2665, "payment_amount": 2665, "status": "EX"},
+    {"period": "2026-04", "label_printed": "Apr26", "units": 133, "bill_amount": 3130, "payment_amount": 3130, "status": "EX"},
+    {"period": "2026-05", "label_printed": "May26", "units": 176, "bill_amount": 3634, "payment_amount": 3634, "status": "EX"},
+    {"period": "2026-06", "label_printed": "Jun26", "units": 197, "bill_amount": 894, "payment_amount": 3600, "status": null},
+    {"period": "2026-07", "label_printed": "Jul26", "units": 110, "bill_amount": 566, "payment_amount": 0, "status": null},
+    {"period": "2026-08", "label_printed": "Aug26", "units": 47, "bill_amount": 3198, "payment_amount": 3198, "status": null}
+  ],
+  "payments": [],
+  "fpa_reference": {"month": "2026-07", "units": 110, "rate": null, "amount": 267, "source_text": "Yellow Urdu box, translated: 'This bill also includes Rs 267 fuel price (FPA) for 110 units consumed in July 26.' Right column: Total FPA 267."},
+  "late_payment_tiers": [
+    {"label": "L.P Surcharge / Payable after due date Till 12-OCT-26", "surcharge_amount": 139, "payable_amount": 3674},
+    {"label": "L.P Surcharge / Payable after due date After 12-OCT-26", "surcharge_amount": 277, "payable_amount": 3812}
+  ],
+  "net_metering_evidence": [],
+  "meter_registers": [
+    {"name": "single register (MF 1)", "previous": 9301, "current": 9459, "units": 158, "mdi": null}
+  ],
+  "_confidence": {
+    "history[Sep25].units": "medium",
+    "history[Dec25].bill_amount": "medium",
+    "history[Jun26].bill_amount": "medium",
+    "history[Jul26].bill_amount": "medium",
+    "history[Aug26].units": "medium"
+  },
+  "_notes": [
+    "Navy new format, low resolution (698x985). Charges mapped per decision 2: energy = Total Electricity Charges 6102, subsidy = -Subsidies 3332, fpa = Total FPA 267; total_charges null; taxes [] with total_taxes = Taxes 498.",
+    "Arrears printed as 0 (not blank) -> 0. Installment, Adjustments, W.E Credit, Lock Open Credit all 0.",
+    "Arithmetic mismatches as printed: 6102 - 3332 = 2770 (Net Electricity Charges 84.76%) OK; 2770 + 498 = 3268 but Current Bill prints 3267 (1 PKR rounding); 3267 + 267 = 3534 but Grand Total / Payable within prints 3535 (1 PKR rounding). LP tiers consistent: 3535 + 139 = 3674, 3535 + 277 = 3812.",
+    "Second Urdu line, translated: 'Your current electricity bill of Rs 6,599 includes a subsidy of Rs 3,332 from the Government of Pakistan.'",
+    "Bill history Sep25-Aug26 (12 months, current month Sep26 not included). Jul26 payment 0 (unpaid). Jun26 bill 894 with payment 3600 (overpayment / catch-up) as printed. Aug26 units 47 with bill 3198 looks odd but reads as 47. Sep25 units 20 with bill 215.",
+    "A circular 'BANK STAMP' on the lower stub and a meter photo on the right are ignored. Header strip '111444 ... 1Link-1Bill' is a payment-channel note."
+  ]
+}

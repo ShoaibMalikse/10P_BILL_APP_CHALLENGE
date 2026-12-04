@@ -24,7 +24,7 @@ Only `data/train/bills/*`: IESCO_0004.jpg, KESC_0004.png, KESC_0008.png, LESCO_0
 {
   "bill_code": "KESC_0008",
   "layout_family": "A",
-  "level1": { ...exact Level 1 object, all 19 keys in brief order... },
+  "level1": { ...exact Level 1 object, all 18 keys in brief order... },
   "history": [ {"period":"2025-04","label_printed":"Apr-25","units":123,"bill_amount":null,"payment_amount":null} ],
   "payments": [ ...KE payment panel rows, if any... ],
   "fpa_reference": {"month":"2026-02","units":null,"rate":null,"amount":null,"source_text":"..."},

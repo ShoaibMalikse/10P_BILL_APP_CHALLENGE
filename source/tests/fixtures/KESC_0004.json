@@ -1,0 +1,89 @@
+{
+  "bill_code": "KESC_0004",
+  "layout_family": "A",
+  "level1": {
+    "provider": "KE",
+    "tariff": "A1-R",
+    "sanctioned_load_kw": 10,
+    "bill_month": "2026-06",
+    "reading_date": "2026-06-25",
+    "issue_date": "2026-06-29",
+    "due_date": "2026-07-13",
+    "previous_reading": null,
+    "current_reading": null,
+    "units_consumed": 901,
+    "charges": [
+      {"type": "fixed", "amount": 3375.00},
+      {"type": "energy", "amount": 26257.99},
+      {"type": "energy", "amount": 6582.43},
+      {"type": "quarterly_adjustment", "amount": -1442.74},
+      {"type": "quarterly_adjustment", "amount": 61.10},
+      {"type": "fpa", "amount": 354.19},
+      {"type": "surcharge", "amount": 2910.04}
+    ],
+    "total_charges": 38098.01,
+    "taxes": [
+      {"type": "electricity_duty", "amount": 520.85},
+      {"type": "gst", "amount": 6951.39}
+    ],
+    "total_taxes": 7472.24,
+    "current_bill": 45570.25,
+    "arrears": -91877.02,
+    "payable_within_due_date": 0,
+    "payable_after_due_date": 0
+  },
+  "history": [
+    {"period": "2025-06", "label_printed": "Jun (2025)", "units": 943, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-07", "label_printed": "Jul", "units": 637, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-08", "label_printed": "Aug", "units": 665, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-09", "label_printed": "Sep", "units": 555, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-10", "label_printed": "Oct", "units": 522, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-11", "label_printed": "Nov", "units": 143, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-12", "label_printed": "Dec", "units": 121, "bill_amount": null, "payment_amount": null},
+    {"period": "2026-01", "label_printed": "Jan (2026)", "units": 114, "bill_amount": null, "payment_amount": null},
+    {"period": "2026-02", "label_printed": "Feb", "units": 131, "bill_amount": null, "payment_amount": null},
+    {"period": "2026-03", "label_printed": "Mar", "units": 187, "bill_amount": null, "payment_amount": null},
+    {"period": "2026-04", "label_printed": "Apr", "units": 298, "bill_amount": null, "payment_amount": null},
+    {"period": "2026-05", "label_printed": "May", "units": 599, "bill_amount": null, "payment_amount": null},
+    {"period": "2026-06", "label_printed": "Jun (current, black bar)", "units": 901, "bill_amount": null, "payment_amount": null}
+  ],
+  "payments": [
+    {"period": "2026-05", "label_printed": "05/26", "billed_amount": 32842.35, "pay_date": "2025-12-06", "payment_amount": 3531.00},
+    {"period": "2026-04", "label_printed": "04/26", "billed_amount": 18957.94, "pay_date": "2025-11-06", "payment_amount": 27914.00},
+    {"period": "2026-03", "label_printed": "03/26", "billed_amount": 13564.05, "pay_date": "2025-10-07", "payment_amount": 29351.00}
+  ],
+  "fpa_reference": {"month": "2026-04", "units": 297.46, "rate": 1.1907, "amount": 354.19, "source_text": "Bill Calculation line 'FCA :Apr-26' 297.46 x 1.1907 = 354.19"},
+  "late_payment_tiers": [
+    {"label": "Amount Payable after Due Date: Till 14-Jul-26-16-Jul-26", "surcharge_amount": null, "payable_amount": 0},
+    {"label": "Amount Payable after Due Date: After 16-Jul-26", "surcharge_amount": null, "payable_amount": 0}
+  ],
+  "net_metering_evidence": [
+    "Customer Type: NM (partly overlapped by a grey redaction box)",
+    "Electricity You Have Used shows Import Energy Off Peak and Import Energy Peak registers",
+    "Current Month tile: 'Net Metering Benefit Rs. -114,640.13'",
+    "Bill Calculation: 'Net Metering Benefit -114,640.13' and 'Outstanding Balance -160,946.90' below Current Bill Amount",
+    "Amount Due Rs. 0; Previous Dues Rs. -91,877.02",
+    "Message Board: SRO 547/2026 / Prosumer Regulations 2026 note on net metering consumers"
+  ],
+  "meter_registers": [
+    {"name": "Energy - Off Peak", "previous": 1163.29, "current": 1923.73, "units": 760.44, "mdi": 4.686},
+    {"name": "Energy - Peak", "previous": 402.35, "current": 542.85, "units": 140.5, "mdi": 3.354},
+    {"name": "Import Energy Off Peak", "previous": 10865.55, "current": 12238.4, "units": 1372.85, "mdi": 9.402},
+    {"name": "Import Energy Peak", "previous": 4.97, "current": 6.53, "units": 1.56, "mdi": 0.794}
+  ],
+  "_confidence": {
+    "payable_within_due_date": "medium",
+    "payable_after_due_date": "medium"
+  },
+  "_notes": [
+    "Multi-register meter (4 rows) -> previous_reading/current_reading null per decision 1; units_consumed = 901 from the Current Month tile ('901 units = Rs.45,570.25').",
+    "Net Metering Benefit -114,640.13 excluded from charges per decision 3 (printed below Current Bill Amount, outside the Electricity Charges subtotal).",
+    "Bill Calculation has no 'Amount Payable within Due Date' row and no LPS rows on this NM bill. payable_within_due_date = 0 from the Amount Due tile 'Rs. 0' (also stub '0'); payable_after_due_date = 0 from 'Till 14-Jul-26-16-Jul-26 Rs.0' / 'After 16-Jul-26 Rs.0' (also stub). Due Date tile savings lines are Rs.0.00.",
+    "Arithmetic: charges sum 38098.01 = Electricity Charges; taxes 520.85 + 6951.39 = 7472.24; total 45570.25. Opening Balance = Previous Dues = Remaining Dues = -91,877.02. Remaining Dues + Current Bill + Net Metering Benefit = -160,946.90 Outstanding Balance (matches).",
+    "No MUCT (KMC) line on this bill.",
+    "Two Uniform Quarterly Adjustment lines: 726.57 x -1.9857 = -1,442.74 and 174.37 x 0.3504 = 61.10. Variable lines are Variable Off Peak (760.44 x 34.53) and Variable Peak (140.50 x 46.85). Additional Surcharge (PHL) 900.94 x 3.23.",
+    "Billing & Payment History pay dates (Dec-25, Nov-25, Oct-25) are earlier than the MM/YY billing months (05/26, 04/26, 03/26); recorded exactly as printed. Payments: 05/26 paid 3531 vs billed 32,842.35 (partial); 04/26 and 03/26 paid more than billed.",
+    "Percent split printed: 83.60% energy charges, 16.40% taxes and duties.",
+    "Sanc Load 10, Conn Load 10; Tariff value A1-R readable though a grey box sits just below the Tariff label."
+  ]
+}

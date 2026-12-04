@@ -1,0 +1,61 @@
+{
+  "bill_code": "LESCO_0006",
+  "layout_family": "E",
+  "level1": {
+    "provider": "LESCO",
+    "tariff": "A-2a(04)",
+    "sanctioned_load_kw": 1,
+    "bill_month": "2026-08",
+    "reading_date": "2026-08-26",
+    "issue_date": "2026-08-29",
+    "due_date": "2026-09-09",
+    "previous_reading": 22238,
+    "current_reading": 22303,
+    "units_consumed": 65,
+    "charges": [
+      {"type": "energy", "amount": 3777.49}
+    ],
+    "total_charges": null,
+    "taxes": [],
+    "total_taxes": 1723.51,
+    "current_bill": 5501,
+    "arrears": 39411,
+    "payable_within_due_date": 44912,
+    "payable_after_due_date": 45263
+  },
+  "history": [
+    {"period": "2025-08", "label_printed": "AUG 25", "units": 440, "bill_amount": 52906, "payment_amount": 52906},
+    {"period": "2025-09", "label_printed": "SEP 25", "units": 407, "bill_amount": 23954, "payment_amount": 25632},
+    {"period": "2025-10", "label_printed": "OCT 25", "units": 243, "bill_amount": 15558, "payment_amount": null},
+    {"period": "2025-11", "label_printed": "NOV 25", "units": 166, "bill_amount": 27502, "payment_amount": 27502},
+    {"period": "2025-12", "label_printed": "DEC 25", "units": 206, "bill_amount": 13486, "payment_amount": null},
+    {"period": "2026-01", "label_printed": "JAN 26", "units": 124, "bill_amount": 23089, "payment_amount": 23089},
+    {"period": "2026-02", "label_printed": "FEB 26", "units": 187, "bill_amount": 12775, "payment_amount": null},
+    {"period": "2026-03", "label_printed": "MAR 26", "units": 257, "bill_amount": 31115, "payment_amount": 31692},
+    {"period": "2026-04", "label_printed": "APR 26", "units": 264, "bill_amount": 17999, "payment_amount": null},
+    {"period": "2026-05", "label_printed": "MAY 26", "units": 434, "bill_amount": 47317, "payment_amount": 48257},
+    {"period": "2026-06", "label_printed": "JUN 26", "units": 350, "bill_amount": 22523, "payment_amount": null},
+    {"period": "2026-07", "label_printed": "JUL 26", "units": 225, "bill_amount": 38441, "payment_amount": null}
+  ],
+  "payments": [],
+  "fpa_reference": {"month": null, "units": null, "rate": null, "amount": null, "source_text": "No Total FPA row and no FPA Urdu note printed on this bill."},
+  "late_payment_tiers": [
+    {"label": "L.P Surcharge / Payable after due date Upto 14/09/26", "surcharge_amount": 176, "payable_amount": 45088},
+    {"label": "L.P Surcharge / Payable after due date After 14/09/26", "surcharge_amount": 351, "payable_amount": 45263}
+  ],
+  "net_metering_evidence": [],
+  "meter_registers": [
+    {"name": "single register (MF 1)", "previous": 22238, "current": 22303, "units": 65, "mdi": null}
+  ],
+  "_confidence": {
+    "arrears": "medium"
+  },
+  "_notes": [
+    "Phone photo of the light-blue LESCO bill (GEN), commercial variant: Tariff Category COMMERCIAL, tariff A-2a(04), SAN LOAD 1, MDI 1. Standard (not net-metered) connection: single register, all history units positive.",
+    "Arrears printed '39411 / 2'. Recorded as 39411 (the '/ 2' is read as an age-in-months suffix, like ARREAR/AGE on the classic format). Confirmed by arithmetic: Grand Total 44912 - Current Bill 5501 = 39411.",
+    "Charges per decision 2: energy = Total Electricity Charges 3,777.49; Subsidies blank; no Total FPA row. Net Electricity Charges 3,777.49 + Taxes 1,723.51 = 5,501 = Current Bill. total_charges null; taxes [] with total_taxes 1,723.51.",
+    "LP tiers consistent: 44912 + 176 = 45088 (Upto 14/09/26); 44912 + 351 = 45263 (After 14/09/26).",
+    "Bill history AUG 25 - JUL 26 (12 months; current month AUG 26 not included). PAYMENT is blank for OCT 25, DEC 25, FEB 26, APR 26, JUN 26 and JUL 26 (6 of 12 months unpaid); SEP 25, MAR 26 and MAY 26 payments exceed the bill. Consistent with large arrears.",
+    "Meter photo bottom-right is ignored."
+  ]
+}

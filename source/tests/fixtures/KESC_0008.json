@@ -1,0 +1,74 @@
+{
+  "bill_code": "KESC_0008",
+  "layout_family": "A",
+  "level1": {
+    "provider": "KE",
+    "tariff": "A1-R",
+    "sanctioned_load_kw": 3,
+    "bill_month": "2026-04",
+    "reading_date": "2026-04-03",
+    "issue_date": "2026-04-07",
+    "due_date": "2026-04-21",
+    "previous_reading": 8819,
+    "current_reading": 8970,
+    "units_consumed": 151,
+    "charges": [
+      {"type": "fixed", "amount": 900.00},
+      {"type": "energy", "amount": 1054.00},
+      {"type": "energy", "amount": 663.51},
+      {"type": "quarterly_adjustment", "amount": 52.91},
+      {"type": "fpa", "amount": 125.27},
+      {"type": "surcharge", "amount": 64.93}
+    ],
+    "total_charges": 2860.62,
+    "taxes": [
+      {"type": "electricity_duty", "amount": 29.41},
+      {"type": "gst", "amount": 520.21},
+      {"type": "municipal_tax", "amount": 20.00}
+    ],
+    "total_taxes": 569.62,
+    "current_bill": 3430.24,
+    "arrears": -0.53,
+    "payable_within_due_date": 3430,
+    "payable_after_due_date": 3716
+  },
+  "history": [
+    {"period": "2025-04", "label_printed": "Apr (2025)", "units": 141, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-05", "label_printed": "May", "units": 138, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-06", "label_printed": "Jun", "units": 197, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-07", "label_printed": "Jul", "units": 239, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-08", "label_printed": "Aug", "units": 203, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-09", "label_printed": "Sep", "units": 176, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-10", "label_printed": "Oct", "units": 173, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-11", "label_printed": "Nov", "units": 187, "bill_amount": null, "payment_amount": null},
+    {"period": "2025-12", "label_printed": "Dec", "units": 124, "bill_amount": null, "payment_amount": null},
+    {"period": "2026-01", "label_printed": "Jan (2026)", "units": 96, "bill_amount": null, "payment_amount": null},
+    {"period": "2026-02", "label_printed": "Feb", "units": 88, "bill_amount": null, "payment_amount": null},
+    {"period": "2026-03", "label_printed": "Mar", "units": 115, "bill_amount": null, "payment_amount": null},
+    {"period": "2026-04", "label_printed": "Apr (current, black bar)", "units": 151, "bill_amount": null, "payment_amount": null}
+  ],
+  "payments": [
+    {"period": "2026-03", "label_printed": "03/26", "billed_amount": 2577.31, "pay_date": "2026-03-16", "payment_amount": 2577.00},
+    {"period": "2026-02", "label_printed": "02/26", "billed_amount": 2782.51, "pay_date": "2026-02-19", "payment_amount": 2783.00},
+    {"period": "2026-01", "label_printed": "01/26", "billed_amount": 2780.55, "pay_date": "2026-01-15", "payment_amount": 2780.00}
+  ],
+  "fpa_reference": {"month": "2026-02", "units": 88, "rate": 1.4235, "amount": 125.27, "source_text": "Bill Calculation line 'FCA :Feb-26' 88 x 1.4235 = 125.27"},
+  "late_payment_tiers": [
+    {"label": "Late Payment Surcharge (5%) / Amount Payable from 22-Apr - 24-Apr with 5% LPS", "surcharge_amount": 143.03, "payable_amount": 3574},
+    {"label": "Late Payment Surcharge (10%) / Amount Payable after 24-Apr-26 with 10% LPS", "surcharge_amount": 286.06, "payable_amount": 3716}
+  ],
+  "net_metering_evidence": [],
+  "meter_registers": [
+    {"name": "Energy", "previous": 8819, "current": 8970, "units": 151, "mdi": null}
+  ],
+  "_confidence": {},
+  "_notes": [
+    "Level 1 matches the golden example in build brief 1.2 exactly; every value re-read from the image.",
+    "Standard connection: Customer Type STAR, single Energy register, no net-metering lines.",
+    "Arithmetic: charges sum 2860.62 = Electricity Charges; taxes sum 569.62 = Taxes and Duties; 2860.62 + 569.62 = 3430.24. Opening Balance 2,576.47 + Payments/Adjustment -2,577.00 = Previous Dues -0.53.",
+    "Due Date tile also prints savings lines 'Till 21-Apr-2026 Rs.286.06' and 'Till 22-Apr - 24-Apr Rs.143.03' (amount saved by paying early), not payable amounts.",
+    "Percent split printed: 83.39% energy charges, 16.61% taxes and duties.",
+    "A green 'PAID / Amount: 3430' stamp overlaps the header; ignored.",
+    "13-month bar chart labels have no year; years come from the 2025/2026 headers either side of the dashed divider (Apr-Dec 2025, Jan-Apr 2026). Last bar equals current units 151."
+  ]
+}

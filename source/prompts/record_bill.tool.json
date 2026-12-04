@@ -1,0 +1,1886 @@
+{
+ "name": "record_bill",
+ "description": "Record everything printed on ONE Pakistani electricity bill (K-Electric, IESCO or LESCO), exactly as printed. Call this tool exactly once per request. Every key is required: use null for values that are not printed, blank, covered by a grey/black box or unreadable, and [] for empty lists. Numbers are JSON numbers; raw printed text goes in the *_text / printed_text fields. Never include names, addresses, CNIC, or account/reference/consumer/meter/contract/invoice numbers anywhere.",
+ "input_schema": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "layout_family",
+   "layout_reason",
+   "image_quality",
+   "language_notes",
+   "fields",
+   "meter_registers",
+   "charge_lines",
+   "tax_lines",
+   "summary_lines",
+   "history",
+   "history_source",
+   "payments",
+   "late_payment",
+   "fpa_reference",
+   "subsidy_note",
+   "net_metering_indicators",
+   "customer_type",
+   "category",
+   "tariff_category",
+   "connection_status",
+   "percent_split",
+   "redacted_fields",
+   "handwriting_present",
+   "stamps_present",
+   "reread_fields",
+   "reading_notes"
+  ],
+  "properties": {
+   "layout_family": {
+    "type": "string",
+    "enum": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E"
+    ],
+    "description": "A KE modern; B IESCO/LESCO new format (clean scan/screenshot); C IESCO new format phone photo; D LESCO classic grid; E LESCO/IESCO new format net-metering or commercial or LESCO phone photo."
+   },
+   "layout_reason": {
+    "type": "string",
+    "description": "One sentence: which printed features decided the family."
+   },
+   "image_quality": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "readable",
+     "issues",
+     "notes"
+    ],
+    "properties": {
+     "readable": {
+      "type": "boolean",
+      "description": "False only if the bill cannot be read at all (wrong document, blank, extreme blur)."
+     },
+     "issues": {
+      "type": "array",
+      "description": "Quality problems seen; [] if none.",
+      "items": {
+       "type": "string",
+       "enum": [
+        "tilted",
+        "perspective",
+        "blurry",
+        "low_resolution",
+        "shadow",
+        "fold_or_crease",
+        "glare",
+        "cropped",
+        "overprint_misaligned",
+        "header_overlap",
+        "handwriting",
+        "stamp",
+        "other"
+       ]
+      }
+     },
+     "notes": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Short note on what the issues affect."
+     }
+    }
+   },
+   "language_notes": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "description": "Which parts are in Urdu and whether they were translated."
+   },
+   "fields": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "provider",
+     "tariff",
+     "sanctioned_load_kw",
+     "bill_month",
+     "reading_date",
+     "issue_date",
+     "due_date",
+     "previous_reading",
+     "current_reading",
+     "units_consumed",
+     "total_charges",
+     "total_taxes",
+     "current_bill",
+     "arrears",
+     "payable_within_due_date",
+     "payable_after_due_date"
+    ],
+    "properties": {
+     "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "KE",
+         "LESCO",
+         "IESCO",
+         null
+        ]
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Distribution company. K-Electric / KESC = KE."
+     },
+     "tariff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Exactly as printed, character for character (case, brackets, suffix letters kept)."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Tariff code (KE 'Tariff', IESCO/LESCO 'TARIFF')."
+     },
+     "sanctioned_load_kw": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Number in kW as printed."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Sanctioned load: KE 'Sanc Load', IESCO/LESCO 'SAN LOAD' / 'S. LOAD'. Not connected load."
+     },
+     "bill_month": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Normalised YYYY-MM."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Bill month from the BILL MONTH box / 'Bill Month:' header."
+     },
+     "reading_date": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Normalised YYYY-MM-DD (two-digit years are 20yy)."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Meter reading date."
+     },
+     "issue_date": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Normalised YYYY-MM-DD (two-digit years are 20yy)."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Bill issue date."
+     },
+     "due_date": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Normalised YYYY-MM-DD (two-digit years are 20yy)."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Due date (last date to pay without surcharge)."
+     },
+     "previous_reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Number as printed."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Previous meter reading. Only when exactly ONE register row is printed; otherwise null with null_reason 'multiple_registers'."
+     },
+     "current_reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Number as printed."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Present/current meter reading. Same single-register rule as previous_reading."
+     },
+     "units_consumed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Number as printed."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Billed units for this bill as printed (single-register UNITS, or KE 'Current Month' tile units). Never computed from readings."
+     },
+     "total_charges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Signed number."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Printed subtotal of the charges section (KE 'Electricity Charges', LESCO classic charges TOTAL). Families B/C/E: always null with null_reason 'not_printed'."
+     },
+     "total_taxes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Signed number."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Printed tax subtotal (KE 'Taxes and Duties', LESCO classic GOVT. CHARGES TOTAL) or the single combined 'Taxes' figure (B/C/E)."
+     },
+     "current_bill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Signed number; CR suffix = negative."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "KE 'Electricity Charges for current month'; IESCO/LESCO 'Current Bill' / 'CURRENT BILL'."
+     },
+     "arrears": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Signed number, sign kept as printed; CR = negative."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "KE 'Previous Dues'; IESCO/LESCO 'Arrears' / 'ARREAR/AGE'. Null if blank or not a single clean number."
+     },
+     "payable_within_due_date": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Signed number; CR = negative."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Amount payable within due date as printed (KE 'Amount Payable within Due Date' or the 'Amount Due' tile)."
+     },
+     "payable_after_due_date": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "printed_text",
+       "evidence",
+       "confidence",
+       "null_reason"
+      ],
+      "properties": {
+       "value": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "Signed number; CR = negative."
+       },
+       "printed_text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "evidence": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "null_reason": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "not_printed",
+         "blank",
+         "redacted",
+         "unreadable",
+         "multiple_registers",
+         "ambiguous",
+         "not_applicable",
+         null
+        ]
+       }
+      },
+      "description": "Amount payable after due date. If several late amounts are printed, the HIGHEST one. Null if only text such as 'NOT TO BE PAID' is printed."
+     }
+    },
+    "description": "The 16 scalar Level 1 fields (charges/taxes come from charge_lines/tax_lines). Each field is {value, printed_text, evidence, confidence, null_reason}. value = normalised value; printed_text = the value's characters exactly as printed (digits, commas, Rs., CR, minus, ordinal suffix, month word) without the label; evidence = '<bill region> > <printed label>: <raw text>' (no identifiers); null_reason = why value is null (null when value is not null)."
+   },
+   "meter_registers": {
+    "type": "array",
+    "description": "Every register row printed; [] if none.",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "name",
+      "mf",
+      "previous_text",
+      "previous",
+      "current_text",
+      "current",
+      "units_text",
+      "units",
+      "mdi",
+      "confidence"
+     ],
+     "properties": {
+      "name": {
+       "type": "string",
+       "description": "Register label as printed (e.g. 'Energy - Off Peak'); if unlabeled, 'row 1', 'row 2', ... top to bottom."
+      },
+      "mf": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Multiplying factor if printed."
+      },
+      "previous_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Previous reading exactly as printed."
+      },
+      "previous": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Previous reading."
+      },
+      "current_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Current/present reading exactly as printed."
+      },
+      "current": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Current reading."
+      },
+      "units_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Units exactly as printed."
+      },
+      "units": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Units."
+      },
+      "mdi": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "MDI (kW) if printed on this row."
+      },
+      "confidence": {
+       "type": "string",
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "description": "high = read cleanly; medium = readable but small/blurred/overlapping; low = partly legible or label/value pairing uncertain."
+      }
+     },
+     "description": "One meter register row from 'Electricity You Have Used' / METER INFO."
+    }
+   },
+   "charge_lines": {
+    "type": "array",
+    "description": "Every non-blank line of the charges section (zero lines may be included; code drops them). [] if none.",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "seq",
+      "printed_label",
+      "section",
+      "type",
+      "units",
+      "rate",
+      "amount_text",
+      "amount",
+      "confidence"
+     ],
+     "properties": {
+      "seq": {
+       "type": "integer",
+       "description": "1-based order as printed, top to bottom."
+      },
+      "printed_label": {
+       "type": "string",
+       "description": "Line label exactly as printed (English part only)."
+      },
+      "section": {
+       "type": "string",
+       "description": "Printed heading of the block the line sits in, e.g. 'Bill Calculation', 'BILL CHARGES BREAKDOWN', 'LESCO CHARGES'."
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "energy",
+        "fixed",
+        "fpa",
+        "quarterly_adjustment",
+        "surcharge",
+        "meter_rent",
+        "subsidy",
+        "other"
+       ]
+      },
+      "units": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Units column for this line if printed (KE), else null."
+      },
+      "rate": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Rate column for this line if printed (KE), else null."
+      },
+      "amount_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Amount characters exactly as printed (commas, CR, minus kept). Null if blank."
+      },
+      "amount": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Signed amount: CR or minus = negative; type 'subsidy' is ALWAYS negative even if printed positive."
+      },
+      "confidence": {
+       "type": "string",
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "description": "high = read cleanly; medium = readable but small/blurred/overlapping; low = partly legible or label/value pairing uncertain."
+      }
+     },
+     "description": "One printed line from the CHARGES section."
+    }
+   },
+   "tax_lines": {
+    "type": "array",
+    "description": "Every non-blank tax line. [] when only ONE combined tax figure is printed (that figure goes to fields.total_taxes).",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "seq",
+      "printed_label",
+      "section",
+      "type",
+      "amount_text",
+      "amount",
+      "confidence"
+     ],
+     "properties": {
+      "seq": {
+       "type": "integer",
+       "description": "1-based order as printed."
+      },
+      "printed_label": {
+       "type": "string",
+       "description": "Line label exactly as printed."
+      },
+      "section": {
+       "type": "string",
+       "description": "Printed heading of the tax/government block."
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "gst",
+        "electricity_duty",
+        "income_tax",
+        "municipal_tax",
+        "other_tax"
+       ]
+      },
+      "amount_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Amount characters exactly as printed. Null if blank."
+      },
+      "amount": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Signed amount; CR or minus = negative."
+      },
+      "confidence": {
+       "type": "string",
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "description": "high = read cleanly; medium = readable but small/blurred/overlapping; low = partly legible or label/value pairing uncertain."
+      }
+     },
+     "description": "One printed line from the TAX / GOVT. CHARGES section."
+    }
+   },
+   "summary_lines": {
+    "type": "array",
+    "description": "Other printed money lines (balances, subtotals, Net Metering Benefit, arrears column items). [] if none.",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "printed_label",
+      "kind",
+      "amount_text",
+      "amount",
+      "confidence"
+     ],
+     "properties": {
+      "printed_label": {
+       "type": "string",
+       "description": "Label exactly as printed."
+      },
+      "kind": {
+       "type": "string",
+       "enum": [
+        "opening_balance",
+        "payments_adjustment",
+        "previous_dues",
+        "remaining_dues",
+        "arrears",
+        "installment",
+        "adjustment",
+        "credit",
+        "net_metering_benefit",
+        "outstanding_balance",
+        "deferred_amount",
+        "charges_subtotal",
+        "net_charges",
+        "tax_subtotal",
+        "current_bill",
+        "total_fpa",
+        "grand_total",
+        "payable_within",
+        "other"
+       ]
+      },
+      "amount_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Amount exactly as printed. Null if blank."
+      },
+      "amount": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Signed amount; CR or minus = negative."
+      },
+      "confidence": {
+       "type": "string",
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "description": "high = read cleanly; medium = readable but small/blurred/overlapping; low = partly legible or label/value pairing uncertain."
+      }
+     },
+     "description": "Every other printed money line that is not a charge or tax line: subtotals, balances, arrears column, Net Metering Benefit, Grand Total, etc."
+    }
+   },
+   "history": {
+    "type": "array",
+    "description": "Usage history as printed, all months, oldest first. No window selection.",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "month_label_as_printed",
+      "period",
+      "is_current_month",
+      "units_text",
+      "units",
+      "bill_text",
+      "bill_amount",
+      "payment_text",
+      "payment_amount",
+      "adjustment_text",
+      "adjustment_amount",
+      "status",
+      "confidence"
+     ],
+     "properties": {
+      "month_label_as_printed": {
+       "type": "string",
+       "description": "Month label exactly as printed (e.g. a bar label 'Apr', a table label like 'Sep25', 'AUG 25', 'APR-25')."
+      },
+      "period": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Normalised YYYY-MM. For KE bar charts use the year header above the bar group."
+      },
+      "is_current_month": {
+       "type": "boolean",
+       "description": "True only for the bar/row that is the bill month itself (KE: the last, dark bar)."
+      },
+      "units_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Units exactly as printed."
+      },
+      "units": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Units, sign kept (net metering can be negative)."
+      },
+      "bill_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Bill amount exactly as printed; null if no bill column or blank."
+      },
+      "bill_amount": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Bill amount, sign kept."
+      },
+      "payment_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Payment exactly as printed; null if blank. A printed 0 is '0', not null."
+      },
+      "payment_amount": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Payment amount; null if blank, 0 if printed 0."
+      },
+      "adjustment_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "ADJ. column exactly as printed (LESCO classic); else null."
+      },
+      "adjustment_amount": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Adjustment amount, signed."
+      },
+      "status": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "STATUS column as printed (e.g. 'EX'); null if blank."
+      },
+      "confidence": {
+       "type": "string",
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "description": "high = read cleanly; medium = readable but small/blurred/overlapping; low = partly legible or label/value pairing uncertain."
+      }
+     },
+     "description": "One usage-history month, in chronological order oldest -> newest."
+    }
+   },
+   "history_source": {
+    "type": "string",
+    "enum": [
+     "table",
+     "bar_chart",
+     "none"
+    ],
+    "description": "table = IESCO/LESCO BILL HISTORY grid; bar_chart = KE 13 Month Usage History; none = no history printed."
+   },
+   "payments": {
+    "type": "array",
+    "description": "KE 'Billing & Payment History' panel rows; [] for layouts whose payments are columns of the history table.",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "month_label_as_printed",
+      "period",
+      "billed_text",
+      "billed_amount",
+      "pay_date_text",
+      "payment_text",
+      "payment_amount",
+      "confidence"
+     ],
+     "properties": {
+      "month_label_as_printed": {
+       "type": "string",
+       "description": "MM/YY label exactly as printed."
+      },
+      "period": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Normalised YYYY-MM."
+      },
+      "billed_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Billed Amount exactly as printed."
+      },
+      "billed_amount": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Billed amount."
+      },
+      "pay_date_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Pay-Date exactly as printed; null if blank."
+      },
+      "payment_text": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "Payment exactly as printed; null if blank."
+      },
+      "payment_amount": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "Payment amount; null if blank."
+      },
+      "confidence": {
+       "type": "string",
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "description": "high = read cleanly; medium = readable but small/blurred/overlapping; low = partly legible or label/value pairing uncertain."
+      }
+     },
+     "description": "One row of a SEPARATE payment panel (KE 'Billing & Payment History')."
+    }
+   },
+   "late_payment": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "tiers",
+     "not_to_be_paid",
+     "evidence"
+    ],
+    "properties": {
+     "tiers": {
+      "type": "array",
+      "description": "All printed late-payment tiers; [] if none printed.",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "label",
+        "rate_text",
+        "surcharge_text",
+        "surcharge_amount",
+        "payable_text",
+        "payable_amount",
+        "window_text",
+        "confidence"
+       ],
+       "properties": {
+        "label": {
+         "type": "string",
+         "description": "Printed label of the tier, e.g. 'Late Payment Surcharge (10%)' or 'Till <date>' / 'After <date>'."
+        },
+        "rate_text": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "Percentage as printed, e.g. '5%'; null if none."
+        },
+        "surcharge_text": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "Surcharge amount exactly as printed."
+        },
+        "surcharge_amount": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "description": "Surcharge amount."
+        },
+        "payable_text": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "Payable amount for this tier exactly as printed."
+        },
+        "payable_amount": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "description": "Payable amount for this tier."
+        },
+        "window_text": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "Date window text exactly as printed (may be garbled; copy it anyway)."
+        },
+        "confidence": {
+         "type": "string",
+         "enum": [
+          "high",
+          "medium",
+          "low"
+         ],
+         "description": "high = read cleanly; medium = readable but small/blurred/overlapping; low = partly legible or label/value pairing uncertain."
+        }
+       },
+       "description": "One late-payment tier, in printed order (lowest first)."
+      }
+     },
+     "not_to_be_paid": {
+      "type": "boolean",
+      "description": "True if the bill prints 'NOT TO BE PAID' or similar for the payable."
+     },
+     "evidence": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Where the tiers were read."
+     }
+    }
+   },
+   "fpa_reference": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "month",
+     "month_text",
+     "units",
+     "rate",
+     "amount_text",
+     "amount",
+     "source",
+     "source_text_translated",
+     "evidence",
+     "confidence"
+    ],
+    "properties": {
+     "month": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Reference month of the fuel adjustment, YYYY-MM."
+     },
+     "month_text": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Month exactly as printed (label 'FCA :Mon-yy', 'FPA MON-yy', or Urdu month translated + year)."
+     },
+     "units": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Units the FPA/FCA is charged on, if printed."
+     },
+     "rate": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Rate per unit, if printed."
+     },
+     "amount_text": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "FPA amount exactly as printed in the reference note/line."
+     },
+     "amount": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "FPA amount."
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "charge_line_label",
+       "urdu_box",
+       "fpa_note",
+       "none"
+      ]
+     },
+     "source_text_translated": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "English translation (or English copy) of the note the reference came from."
+     },
+     "evidence": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Where it was read."
+     },
+     "confidence": {
+      "type": "string",
+      "enum": [
+       "high",
+       "medium",
+       "low"
+      ],
+      "description": "high = read cleanly; medium = readable but small/blurred/overlapping; low = partly legible or label/value pairing uncertain."
+     }
+    },
+    "description": "Fuel price / fuel charge adjustment reference (the earlier month the FPA relates to)."
+   },
+   "subsidy_note": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "present",
+     "amount_text",
+     "amount",
+     "text_translated",
+     "evidence"
+    ],
+    "properties": {
+     "present": {
+      "type": "boolean"
+     },
+     "amount_text": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Subsidy amount exactly as printed in the note."
+     },
+     "amount": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Subsidy amount as a POSITIVE magnitude (sign rules apply to charge_lines only)."
+     },
+     "text_translated": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "English translation of the whole subsidy sentence."
+     },
+     "evidence": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Where it was read."
+     }
+    },
+    "description": "Urdu/English note stating a government subsidy."
+   },
+   "net_metering_indicators": {
+    "type": "array",
+    "description": "Exact printed evidence of net metering (e.g. 'Customer Type NM', 'NET METERING CONNECTION', 'Net Metering Benefit', import/export register names, 'NOT TO BE PAID', CR amounts). [] if none.",
+    "items": {
+     "type": "string"
+    }
+   },
+   "customer_type": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "description": "KE Customer Type as printed (e.g. STAR, NM)."
+   },
+   "category": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "description": "CATEGORY as printed (e.g. Protected / Unprotected)."
+   },
+   "tariff_category": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "description": "TARIFF CATEGORY as printed (e.g. Domestic, Commercial)."
+   },
+   "connection_status": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "description": "Meter/connection STATUS as printed; null if blank."
+   },
+   "percent_split": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "energy_pct",
+     "tax_pct",
+     "evidence"
+    ],
+    "properties": {
+     "energy_pct": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Energy/net-charges percentage as printed (number without %)."
+     },
+     "tax_pct": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Tax percentage as printed."
+     },
+     "evidence": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Where read."
+     }
+    }
+   },
+   "redacted_fields": {
+    "type": "array",
+    "description": "Field names or printed labels whose value is covered by a grey/black box (name the field, never the content).",
+    "items": {
+     "type": "string"
+    }
+   },
+   "handwriting_present": {
+    "type": "boolean",
+    "description": "True if handwriting is visible anywhere (it was ignored)."
+   },
+   "stamps_present": {
+    "type": "boolean",
+    "description": "True if bank/PAID stamps are visible (they were ignored)."
+   },
+   "reread_fields": {
+    "type": "array",
+    "description": "Pass 1: []. Verification pass: the JSON paths actually re-read (e.g. 'fields.total_charges', 'charge_lines', 'history').",
+    "items": {
+     "type": "string"
+    }
+   },
+   "reading_notes": {
+    "type": [
+     "string",
+     "null"
+    ],
+    "description": "Short notes: ambiguities, rules applied (e.g. multi-register nulls), unreadable items. No identifiers."
+   }
+  }
+ }
+}
