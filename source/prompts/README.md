@@ -7,6 +7,8 @@ Every prompt the app sends to a model is a versioned file in this folder. The in
 | `extract_system_v1.md` | System prompt for bill reading: role, absolute rules, normalised-vs-raw contract, the five layout cards (A–E), the four ambiguity decisions, Urdu guidance, self-check. Also the system prompt of the verification pass. | `EXTRACT_MODEL` (pass 1), `VERIFY_MODEL` (pass 2) | v1 |
 | `extract_user_v1.md` | Pass-1 user-turn text, sent after the image blocks. Placeholders `{bill_code}`, `{image_count}`. Explains image 1 = full page, images 2–3 = top/bottom crops with 15% overlap; the file name is a provider hint only. | `EXTRACT_MODEL` | v1 |
 | `verify_v1.md` | Pass-2 targeted re-read, sent after the same image blocks. Placeholders `{pass1_json}`, `{failed_checks}`. Re-reads only the listed paths, returns what is printed even if it doesn't add up, copies all other paths from pass 1, lists the paths in `reread_fields`. | `VERIFY_MODEL` | v1 |
+| `router_v1.md` | Free-form question router for `bd_pipeline.ask`: maps a user question to an intent (Q1–Q12, TAX_SHARE, MONTHS_ABOVE, OTHER). Keyword rules take over if the model is unreachable. | `CHAT_MODEL` | v1 |
+| `answer_system_v1.md` | Grounded answer for OTHER-intent questions: may use only the facts JSON and BD_ANALYTICS outputs; numbers not in the facts are flagged. | `CHAT_MODEL` | v1 |
 | `record_bill.tool.json` | Tool definition (`name`, `description`, `input_schema`) used by both passes. Superset of Level 1 (brief §3.2 step 2). | `EXTRACT_MODEL`, `VERIFY_MODEL` | v1 |
 
 Planned (later waves): `router_v1.md`, `answer_system_v1.md`, `polish_v1.md`, `explain_lines_v1.md`, all using `CHAT_MODEL`.

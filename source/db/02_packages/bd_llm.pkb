@@ -379,7 +379,8 @@ as
                 p_latency_ms     => l_ms,
                 p_http_status    => l_status,
                 p_error_code     => case when p_err is not null then substr(p_err, 1, 8) end,
-                p_error_message  => case when p_err is not null then substr(p_err, 11) end);
+                p_error_message  => case when p_err is not null then substr(p_err, 11) end,
+                p_stop_reason    => l_stop);
         end log_attempt;
     begin
         g_last := null;

@@ -160,7 +160,8 @@ as
         p_http_status    in number   default null,
         p_error_code     in varchar2 default null,
         p_error_message  in varchar2 default null,
-        p_prompt_hash    in varchar2 default null
+        p_prompt_hash    in varchar2 default null,
+        p_stop_reason    in varchar2 default null
     ) return number
     is
         pragma autonomous_transaction;
@@ -179,14 +180,15 @@ as
             bill_id, run_id, purpose, model, prompt_name, prompt_version,
             prompt_hash, prompt_text, request_json, response_text, response_json,
             input_tokens, output_tokens, latency_ms, http_status,
-            error_code, error_message)
+            error_code, error_message, stop_reason)
         values (
             p_bill_id, p_run_id, l_purpose, substr(p_model, 1, 100),
             substr(p_prompt_name, 1, 100), p_prompt_version,
             l_hash, p_prompt_text,
             l_req, p_response_text, l_resp,
             p_input_tokens, p_output_tokens, p_latency_ms, p_http_status,
-            substr(p_error_code, 1, 20), substr(p_error_message, 1, 4000))
+            substr(p_error_code, 1, 20), substr(p_error_message, 1, 4000),
+            substr(p_stop_reason, 1, 50))
         returning log_id into l_id;
 
         commit;

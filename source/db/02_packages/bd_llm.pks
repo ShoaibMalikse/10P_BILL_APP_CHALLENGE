@@ -17,7 +17,8 @@ as
     --
     -- Every HTTP attempt (and every pre-flight failure) writes one BD_LLM_LOG
     -- row via bd_core.log_llm, with base64 image data replaced by
-    -- "<image N bytes>". stop_reason is in response_json; for refusal /
+    -- "<image N bytes>". stop_reason is in BD_LLM_LOG.stop_reason and
+    -- response_json; for refusal /
     -- max_tokens it is also in error_message.
     --
     -- APEX session: Web Credentials need an APEX session. call_* run

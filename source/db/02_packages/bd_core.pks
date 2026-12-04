@@ -71,6 +71,7 @@ as
     -- SHA-256 (hex) of p_prompt_text. JSON arguments that do not parse are
     -- stored as null (the raw body still goes in p_response_text).
     -- p_purpose: EXTRACT | VERIFY | ROUTE | ANSWER | POLISH | EXPLAIN | CHAT | TEST | OTHER
+    -- p_stop_reason: the API stop_reason of the attempt (BD_LLM_LOG.stop_reason).
     function log_llm(
         p_purpose        in varchar2,
         p_model          in varchar2 default null,
@@ -88,7 +89,8 @@ as
         p_http_status    in number   default null,
         p_error_code     in varchar2 default null,
         p_error_message  in varchar2 default null,
-        p_prompt_hash    in varchar2 default null
+        p_prompt_hash    in varchar2 default null,
+        p_stop_reason    in varchar2 default null
     ) return number;
 
     -- SHA-256 hex of a CLOB (null for null).

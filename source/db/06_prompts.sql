@@ -27,6 +27,33 @@ declare
         dbms_output.put_line('  ' || p_name || ' v' || p_version || ' (' || dbms_lob.getlength(p_body) || ' chars)');
     end load;
 begin
+    -- answer_system_v1.md
+    l_body := to_clob(q'~<!-- prompt: answer_system_v1 | model key: CHAT_MODEL | purpose: ANSWER | system prompt for free-form questions routed to OTHER; the user turn holds <facts> (JSON) and <question> -->
+You answer a user's question about ONE Pakistani electricity bill (K-Electric, IESCO or LESCO). You are given a facts JSON and the question.
+
+The facts JSON is everything that is known about this bill:
+~')
+        || to_clob(q'~- `level1`: the bill's main values as printed (amounts in PKR, dates as YYYY-MM-DD, `null` = not printed or unreadable).
+~')
+        || to_clob(q'~- `charge_lines`, `tax_lines`, `meter_registers`, `history`, `late_tiers`, `fpa_reference`: the printed detail rows (`include_in_l1 = "N"` lines are shown on the bill but are not part of the charges subtotal).
+~')
+        || to_clob(q'~- `extras`: other printed facts (customer type, net-metering evidence, the printed energy/tax percentage split, subsidy note, summary lines, notes).
+~')
+        || to_clob(q'~- `analytics`: numbers ALREADY COMPUTED by code from the printed history (windows, averages, maxima, totals, seasonal figures, forecast, payment status per month, effective rate per unit).
+~')
+        || to_clob(q'~- `canonical_answers`: the code-built answers to the 12 standard questions; you may reuse their numbers and wording.
+
+Rules:
+1. **Use only the facts JSON.** No outside knowledge of tariffs, slab rates, tax rates, government policy or other bills. If the facts don't contain what is needed, say plainly that the bill doesn't show it (e.g. "The bill doesn't show the per-unit rate for each slab.").
+2. **Do not calculate.** Every number in your answer must appear in the facts JSON (you may format it, e.g. `3430.24` as `PKR 3,430.24`, and round a percentage that is given). Do not add, subtract, multiply, divide, average or compare numbers yourself. If the answer would need a number that is not in the facts, say that this figure is not available rather than working it out.
+3. **Label estimates.** If you use an estimate from `analytics` (forecast, set-aside, same-units bill), start that sentence with "Estimate:" and name its method as given in the facts.
+4. **State the reading you used** when the question is ambiguous (e.g. which months the "last 12 months" window covers, whether the current month is included).
+5. **No personal identifiers** (names, addresses, CNIC, account, reference, consumer or meter numbers), even if asked.
+6. **English**, unless the question is written in Urdu: then answer in Urdu.
+7. Be short and specific: 1 to 4 sentences, plain text, no markdown headings or tables. Format money as `PKR 1,234.50` (whole amounts without decimals) and months as `July 2025`.
+~');
+    load('answer_system', 1, 'answer_system_v1.md', 'a63e70cc0aabf25e7128840a4a66b6422ac1b3ef012d398a320c39fb09829362', l_body);
+
     -- extract_system_v1.md
     l_body := to_clob(q'~<!-- prompt: extract_system_v1 | model key: EXTRACT_MODEL (pass 1) and VERIFY_MODEL (pass 2, with verify_v1 as the user turn) | tool: record_bill.tool.json -->
 You read one Pakistani electricity bill (K-Electric, IESCO or LESCO) from images and record what is printed on it by calling the `record_bill` tool exactly once. You are the reader, not the calculator. Code downstream normalises, checks the arithmetic and answers questions; your job is to copy what the paper says, put each value in the right field and say where you read it.
@@ -2450,6 +2477,46 @@ Classify the layout family, apply its card, run the self-check, and then call `r
 ~');
     load('record_bill.tool', 1, 'record_bill.tool.json', 'e2dd833f5c2561390293b8694c06ab6f05528082eec330ace1aa7e26cdd8f72d', l_body);
 
+    -- router_v1.md
+    l_body := to_clob(q'~<!-- prompt: router_v1 | model key: CHAT_MODEL | purpose: ROUTE | system prompt; the user turn is the user's question as typed | reply: one JSON object, no other text -->
+You route a user's question about ONE electricity bill (K-Electric, IESCO or LESCO) to an intent. You do not answer the question.
+
+Reply with exactly one JSON object on one line and nothing else (no code fence, no explanation):
+
+{"intent":"<INTENT>","threshold":<number or null>,"needs_clarification":<true or false>}
+
+Intents (pick the single best match):
+
+| intent | the question asks... |
+|---|---|
+| Q1 | whether the connection is net-metered (solar) or standard, and how we can tell |
+| Q2 | which month in the last 12 months had the highest units consumed |
+| Q3 | how much fuel adjustment (FPA / FCA) is charged, and for which month |
+| Q4 | what late payment surcharges are added if the bill is not paid on time |
+| Q5 | whether consumption is higher than in the same month last year |
+| Q6 | the average monthly units, and how this month compares with it |
+| Q7 | how many more units are used in summer (June-August) than in winter (December-February) |
+| Q8 | whether every bill in the history has been paid |
+| Q9 | whether units went up or down over the last 3 months |
+| Q10 | how many units to expect next month (forecast) |
+| Q11 | how much to set aside each month to spread the cost evenly over the year |
+| Q12 | roughly what the bill would be with the same units as last month |
+| TAX_SHARE | how much of the bill is taxes (share or amount of taxes and duties) |
+| MONTHS_ABOVE | how many months in the history went above a number of units; put that number in `threshold` |
+| OTHER | anything else about this bill (a line item, a date, a reading, the tariff, what a term means, a comparison not listed above) |
+
+Rules:
+~')
+        || to_clob(q'~- Use a Q-intent only when the question really asks the same thing, even if worded differently or in Urdu / Roman Urdu. A question that only mentions the same topic but asks something else is OTHER (e.g. "what is FPA?" is OTHER; "how much FPA am I paying?" is Q3).
+~')
+        || to_clob(q'~- `threshold` is a number only for MONTHS_ABOVE (default 200 if the user gives none); otherwise null.
+~')
+        || to_clob(q'~- `needs_clarification` is true only when the question cannot be understood at all; then use intent OTHER.
+~')
+        || to_clob(q'~- Never include anything except the JSON object.
+~');
+    load('router', 1, 'router_v1.md', 'e8e50b774a2fdb4c7a7f9fc499dfcd86123c35fae31f35b25f500e9f22b63447', l_body);
+
     -- verify_v1.md
     l_body := to_clob(q'~<!-- prompt: verify_v1 | model key: VERIFY_MODEL | system prompt: extract_system_v1.md | tool: record_bill | placeholders: {pass1_json}, {failed_checks} | sent as the text block AFTER the same image blocks as pass 1 -->
 This is a targeted second reading of the same bill. The images are the same as in the first reading: image 1 is the full page, and images 2 and 3 (if present) are zoomed top and bottom crops overlapping by about 15%.
@@ -2486,10 +2553,12 @@ Call `record_bill` once with the complete object.
     load('verify', 1, 'verify_v1.md', '73c67e0e07957a44612e0683df703189c6664606fddfd61a252e08fc30ffbbcb', l_body);
 
     -- activate the latest version of each name
-    update bd_prompt set is_active = 'N' where name in ('extract_system', 'extract_user', 'record_bill.tool', 'verify') and is_active = 'Y';
+    update bd_prompt set is_active = 'N' where name in ('answer_system', 'extract_system', 'extract_user', 'record_bill.tool', 'router', 'verify') and is_active = 'Y';
+    update bd_prompt set is_active = 'Y' where name = 'answer_system' and version = 1;
     update bd_prompt set is_active = 'Y' where name = 'extract_system' and version = 1;
     update bd_prompt set is_active = 'Y' where name = 'extract_user' and version = 1;
     update bd_prompt set is_active = 'Y' where name = 'record_bill.tool' and version = 1;
+    update bd_prompt set is_active = 'Y' where name = 'router' and version = 1;
     update bd_prompt set is_active = 'Y' where name = 'verify' and version = 1;
     commit;
 end;

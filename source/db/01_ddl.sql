@@ -156,6 +156,7 @@ create table if not exists bd_llm_log (
     http_status     number,
     error_code      varchar2(20 char),
     error_message   varchar2(4000 char),
+    stop_reason     varchar2(50 char),    -- Anthropic stop_reason of the attempt
     constraint bd_llm_log_purp_ck check (purpose in ('EXTRACT','VERIFY','ROUTE','ANSWER','POLISH','EXPLAIN','CHAT','TEST','OTHER')),
     constraint bd_llm_log_req_ck  check (request_json is json),
     constraint bd_llm_log_resp_ck check (response_json is json)
@@ -463,6 +464,7 @@ begin
 
     -- later column additions go here, e.g.
     -- ensure_column('BD_BILL', 'NEW_COL', 'number');
+    ensure_column('BD_LLM_LOG', 'STOP_REASON', 'varchar2(50 char)');
 end;
 /
 
