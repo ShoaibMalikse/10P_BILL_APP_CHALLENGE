@@ -7,29 +7,12 @@ page 3 (
         templateOptions: #DEFAULT#
     }
 
-    region breadcrumb (
-        name: Breadcrumb
-        type: breadcrumb
-        layout {
-            sequence: 10
-            slot: breadcrumbBar
-        }
-        appearance {
-            template: @/title-bar
-            templateOptions: #DEFAULT#
-        }
-        source {
-            breadcrumb: @breadcrumb
-        }
-        componentAppearance {
-            breadcrumbTemplate: @/breadcrumb
-            templateOptions: #DEFAULT#
-        }
-    )
-
     region ask (
         name: Ask about your bill
         type: plSqlDynamicContent
+        source {
+            plsqlCode: apex_util.prn(p_clob => bd_ui.ask_html(to_number(:P3_BILL_ID default null on conversion error)), p_escape => false);
+        }
         layout {
             sequence: 10
             slot: body
@@ -39,11 +22,25 @@ page 3 (
             templateOptions: #DEFAULT#
             icon: fa-comments-o
         }
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
         source {
-            plsqlCode:
-                ```plsql
-                return bd_ui.ask_html(to_number(:P3_BILL_ID default null on conversion error));
-                ```
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
         }
     )
 
@@ -60,10 +57,7 @@ page 3 (
         name: ASK
         type: executeCode
         source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_ask;
-                ```
+            plsqlCode: bd_ui.ajax_ask;
         }
         execution {
             sequence: 20
@@ -75,3 +69,4 @@ page 3 (
     )
 
 )
+

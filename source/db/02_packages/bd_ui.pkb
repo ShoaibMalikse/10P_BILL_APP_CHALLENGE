@@ -29,7 +29,8 @@ create or replace package body bd_ui as
         if p_num is null then
             return dash;
         end if;
-        return trim(to_char(p_num, 'FM999G999G999G990D99', 'NLS_NUMERIC_CHARACTERS=''.,'''));
+        -- FM format keeps the decimal point for whole numbers ("901."): strip it
+        return rtrim(trim(to_char(p_num, 'FM999G999G999G990D99', 'NLS_NUMERIC_CHARACTERS=''.,''')), '.');
     end num_txt;
 
     function type_label(p_type in varchar2) return varchar2 is
@@ -420,7 +421,7 @@ create or replace package body bd_ui as
                            json_value(l1_json, '$.bill_month') bill_month,
                            json_value(l1_json, '$.payable_within_due_date' returning number) payable,
                            created_on
-                      from bd_bill order by bill_id desc)
+                      from bd_bill where bill_code not like 'FX!_%' escape '!' and bill_code not like 'TRAIN!_%' escape '!' order by bill_id desc)
                    where rownum <= p_limit) loop
             l_n := l_n + 1;
             l := l || '<li><a class="bd-card bd-card--interactive bd-billcard" href="' || e(bill_url(r.bill_id)) || '">'
@@ -478,7 +479,7 @@ create or replace package body bd_ui as
         end dd;
     begin
         if l_id is null then
-            select max(bill_id) into l_id from bd_bill;
+            select max(bill_id) into l_id from bd_bill where bill_code not like 'FX!_%' escape '!' and bill_code not like 'TRAIN!_%' escape '!';
         end if;
         if l_id is null then
             return '<div class="bd-placeholder"><span class="bd-placeholder__icon fa fa-file-image-o" aria-hidden="true"></span>'
@@ -557,7 +558,9 @@ create or replace package body bd_ui as
                         from dual) loop
                 l := l || '<div class="bd-grid bd-grid--stats" role="list" aria-label="Bill summary">'
                     || stat('Payable within due date', e(pkr(s.pw)), 'As printed on the bill')
-                    || stat('Due date', txt(s.dd), '<span data-bd-countdown="' || e(s.dd) || '">&nbsp;</span>', ' bd-stat--accent')
+                    || stat('Due date', txt(s.dd),
+                            case when nvl(s.pw, 0) > 0 then '<span data-bd-countdown="' || e(s.dd) || '">&nbsp;</span>'
+                                 else 'Nothing to pay on this bill' end, ' bd-stat--accent')
                     || stat('Units consumed', e(num_txt(s.u)) || ' kWh', 'This billing month', ' bd-stat--ok')
                     || stat('Payable after due date', e(pkr(s.pa)), 'Highest late amount', ' bd-stat--warn')
                     || '</div>';
@@ -670,7 +673,7 @@ create or replace package body bd_ui as
         l_n    pls_integer := 0;
     begin
         if l_id is null then
-            select max(bill_id) into l_id from bd_bill where status = 'ANSWERED';
+            select max(bill_id) into l_id from bd_bill where status = 'ANSWERED' and bill_code not like 'FX!_%' escape '!' and bill_code not like 'TRAIN!_%' escape '!';
         end if;
         if l_id is null then
             return '<div class="bd-placeholder"><span class="bd-placeholder__icon fa fa-comments-o" aria-hidden="true"></span>'
@@ -681,7 +684,7 @@ create or replace package body bd_ui as
 
         l := '<div class="bd-chat" data-bd-widget="ask" data-bd-bill="' || l_id || '">'
           || '<div class="bd-row"><label class="bd-label" for="bd-ask-bill">Bill</label><select id="bd-ask-bill" class="bd-select" data-bd-bill-select>';
-        for b in (select * from (select bill_id, bill_code from bd_bill where status = 'ANSWERED' order by bill_id desc) where rownum <= 50) loop
+        for b in (select * from (select bill_id, bill_code from bd_bill where status = 'ANSWERED' and bill_code not like 'FX!_%' escape '!' and bill_code not like 'TRAIN!_%' escape '!' order by bill_id desc) where rownum <= 50) loop
             l := l || '<option value="' || b.bill_id || '" data-url="' || e(ask_url(b.bill_id)) || '"'
                 || case when b.bill_id = l_id then ' selected' end || '>' || e(b.bill_code) || ' (#' || b.bill_id || ')</option>';
         end loop;
@@ -711,9 +714,9 @@ create or replace package body bd_ui as
             l := l || '<p class="bd-muted" data-bd-empty>No questions asked about this bill yet. Pick a suggestion above or type your own.</p>';
         end if;
         l := l || '</div>'
-          || '<form class="bd-chat__form" data-bd-ask-form><label class="bd-sr-only" for="bd-ask-input">Your question</label>'
+          || '<div class="bd-chat__form" role="group" aria-label="Ask a question" data-bd-ask-form><label class="bd-sr-only" for="bd-ask-input">Your question</label>'
           || '<input type="text" id="bd-ask-input" class="bd-input" maxlength="500" autocomplete="off" placeholder="Ask a question about this bill, for example: how much tax did I pay?" required>'
-          || '<button type="submit" class="bd-btn bd-btn--primary"><span class="fa fa-paper-plane" aria-hidden="true"></span> Ask</button></form></div>';
+          || '<button type="button" class="bd-btn bd-btn--primary" data-bd-ask-send><span class="fa fa-paper-plane" aria-hidden="true"></span> Ask</button></div></div>';
         return l;
     end ask_html;
 
@@ -749,7 +752,7 @@ create or replace package body bd_ui as
             l := l || '<tr><td>' || to_char(g.created_on, 'DD Mon HH24:MI:SS') || '</td><td>' || txt(g.purpose) || '</td><td>' || txt(g.model)
                 || '</td><td>' || e(nvl(to_char(g.bill_id), dash)) || '</td><td class="bd-table__num bd-num">'
                 || e(nvl(to_char(g.input_tokens), dash) || ' / ' || nvl(to_char(g.output_tokens), dash))
-                || '</td><td class="bd-table__num bd-num">' || case when g.latency_ms is null then dash else e(to_char(round(g.latency_ms / 1000, 1)) || ' s') end
+                || '</td><td class="bd-table__num bd-num">' || case when g.latency_ms is null then dash else e(to_char(round(g.latency_ms / 1000, 1), 'FM999990D0', 'NLS_NUMERIC_CHARACTERS=''.,''') || ' s') end
                 || '</td><td>' || case when g.error_code is not null
                                        then '<span class="bd-badge bd-badge--danger">' || e(g.error_code) || '</span>'
                                        else '<span class="bd-badge bd-badge--ok">' || e(nvl(to_char(g.http_status), 'OK')) || '</span>' end

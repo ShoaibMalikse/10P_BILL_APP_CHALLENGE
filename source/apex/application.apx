@@ -31,6 +31,11 @@ app UTILITY-BILL-DECODER (
         globalPage: 0
         addBuiltWithApexToFooter: false
     }
+    appFormatMasks {
+        date: DS
+        timestamp: DS
+        timestampTimeZone: DS
+    }
     javaScript {
         fileUrls: [
             #APP_FILES#bd-app.js
@@ -40,13 +45,8 @@ app UTILITY-BILL-DECODER (
     css {
         fileUrls: #APP_FILES#bd-app.css
     }
-    appFormatMasks {
-        date: DS
-        timestamp: DS
-        timestampTimeZone: DS
-    }
     authentication {
-        scheme: @oracle-apex-accounts
+        scheme: @no-auth-schema
     }
     errorHandling {
         errorHandlingFunctionName: bd_ui.apex_error_handler

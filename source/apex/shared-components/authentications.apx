@@ -1,3 +1,11 @@
+authentication no-auth-schema (
+    name: No Auth Schema
+    type: noAuth
+    settings {
+        username: nobody
+    }
+)
+
 authentication oracle-apex-accounts (
     name: Oracle APEX Accounts
     type: oracleApexAccounts

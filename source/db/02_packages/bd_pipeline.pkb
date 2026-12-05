@@ -1033,9 +1033,22 @@ as
         l_out.put('credential', l_state);
         l_out.put('credential_detail', regexp_replace(l_pre, '^[A-Z_]+: ', ''));
 
-        -- the key's presence cannot be seen: one real call, cached for 5 minutes
+        -- the key's presence cannot be seen: one real call, cached. Package state is per
+        -- DB session and ORDS pools sessions, so a successful call of any kind in the
+        -- last 30 minutes (BD_LLM_LOG, shared) also counts as OK.
         if l_state = 'UNKNOWN' then
-            if g_ping is null or g_ping_at < sysdate - 5 / 1440 then
+            if g_ping is null or g_ping_at < sysdate - 30 / 1440 then
+                g_ping := null;
+                for r in (select model from bd_llm_log
+                           where http_status = 200
+                             and created_on > systimestamp - interval '30' minute
+                           order by created_on desc
+                           fetch first 1 row only) loop
+                    g_ping    := 'OK: ' || r.model || ' answered recently (no new test call).';
+                    g_ping_at := sysdate;
+                end loop;
+            end if;
+            if g_ping is null then
                 g_ping    := bd_llm.ping;
                 g_ping_at := sysdate;
             end if;

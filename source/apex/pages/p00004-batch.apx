@@ -7,38 +7,9 @@ page 4 (
         templateOptions: #DEFAULT#
     }
 
-    region breadcrumb (
-        name: Breadcrumb
-        type: breadcrumb
-        layout {
-            sequence: 10
-            slot: breadcrumbBar
-        }
-        appearance {
-            template: @/title-bar
-            templateOptions: #DEFAULT#
-        }
-        source {
-            breadcrumb: @breadcrumb
-        }
-        componentAppearance {
-            breadcrumbTemplate: @/breadcrumb
-            templateOptions: #DEFAULT#
-        }
-    )
-
     region batch (
         name: Process a folder of bills
         type: staticContent
-        layout {
-            sequence: 10
-            slot: body
-        }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-            icon: fa-file-csv
-        }
         source {
             htmlCode:
                 ```html
@@ -79,23 +50,34 @@ page 4 (
                 </div>
                 ```
         }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+            icon: fa-file-csv
+        }
     )
 
-    process upload-part (
-        name: UPLOAD_PART
-        type: executeCode
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
         source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_upload_part;
-                ```
+            breadcrumb: @breadcrumb
         }
-        execution {
-            sequence: 20
-            point: ajaxCallback
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
         }
-        advanced {
-            executionMappingIdentifier: 7100203
+        appearance {
+            template: @/title-bar
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
         }
     )
 
@@ -103,10 +85,7 @@ page 4 (
         name: CREATE_BILL
         type: executeCode
         source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_create_bill;
-                ```
+            plsqlCode: bd_ui.ajax_create_bill;
         }
         execution {
             sequence: 30
@@ -117,14 +96,26 @@ page 4 (
         }
     )
 
+    process csv (
+        name: CSV
+        type: executeCode
+        source {
+            plsqlCode: bd_ui.ajax_csv;
+        }
+        execution {
+            sequence: 80
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100209
+        }
+    )
+
     process run-create (
         name: RUN_CREATE
         type: executeCode
         source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_run_create;
-                ```
+            plsqlCode: bd_ui.ajax_run_create;
         }
         execution {
             sequence: 40
@@ -139,10 +130,7 @@ page 4 (
         name: RUN_START
         type: executeCode
         source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_run_start;
-                ```
+            plsqlCode: bd_ui.ajax_run_start;
         }
         execution {
             sequence: 50
@@ -157,10 +145,7 @@ page 4 (
         name: RUN_STATUS
         type: executeCode
         source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_run_status;
-                ```
+            plsqlCode: bd_ui.ajax_run_status;
         }
         execution {
             sequence: 60
@@ -175,10 +160,7 @@ page 4 (
         name: RUN_VALIDATE
         type: executeCode
         source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_run_validate;
-                ```
+            plsqlCode: bd_ui.ajax_run_validate;
         }
         execution {
             sequence: 70
@@ -189,22 +171,20 @@ page 4 (
         }
     )
 
-    process csv (
-        name: CSV
+    process upload-part (
+        name: UPLOAD_PART
         type: executeCode
         source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_csv;
-                ```
+            plsqlCode: bd_ui.ajax_upload_part;
         }
         execution {
-            sequence: 80
+            sequence: 20
             point: ajaxCallback
         }
         advanced {
-            executionMappingIdentifier: 7100209
+            executionMappingIdentifier: 7100203
         }
     )
 
 )
+

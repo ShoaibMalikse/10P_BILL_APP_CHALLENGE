@@ -211,7 +211,7 @@
             input.value = "";
             addMsg("bd-msg--q", question);
             var pending = addMsg("bd-msg--a bd-msg--pending", "Thinking...");
-            var btn = form.querySelector("button[type=submit]");
+            var btn = form.querySelector("[data-bd-ask-send]");
             btn.disabled = true;
             bd.call("ASK", { x01: billId, x02: question }).then(function (res) {
                 var r = res.result || {};
@@ -237,9 +237,15 @@
                 input.focus();
             });
         }
-        form.addEventListener("submit", function (ev) {
-            ev.preventDefault();
+        // not a <form>: APEX wraps the page in its own form, and nested forms are dropped
+        form.querySelector("[data-bd-ask-send]").addEventListener("click", function () {
             ask(input.value.trim());
+        });
+        input.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter") {
+                ev.preventDefault();   // Enter would submit the APEX page form
+                ask(input.value.trim());
+            }
         });
         root.addEventListener("click", function (ev) {
             var chip = ev.target.closest("[data-bd-chip]");

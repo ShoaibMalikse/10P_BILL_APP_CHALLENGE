@@ -10,6 +10,9 @@ page 1 (
     region breadcrumb (
         name: Breadcrumb
         type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
         layout {
             sequence: 10
             slot: breadcrumbBar
@@ -18,45 +21,15 @@ page 1 (
             template: @/title-bar
             templateOptions: #DEFAULT#
         }
-        source {
-            breadcrumb: @breadcrumb
-        }
         componentAppearance {
             breadcrumbTemplate: @/breadcrumb
             templateOptions: #DEFAULT#
         }
     )
 
-    region preflight (
-        name: Service status
-        type: plSqlDynamicContent
-        layout {
-            sequence: 5
-            slot: body
-        }
-        appearance {
-            template: @/blank-with-attributes
-            templateOptions: #DEFAULT#
-        }
-        source {
-            plsqlCode:
-                ```plsql
-                return bd_ui.preflight_banner_html;
-                ```
-        }
-    )
-
     region hero (
         name: Decode your electricity bill
         type: staticContent
-        layout {
-            sequence: 10
-            slot: body
-        }
-        appearance {
-            template: @/blank-with-attributes
-            templateOptions: #DEFAULT#
-        }
         source {
             htmlCode:
                 ```html
@@ -72,20 +45,52 @@ page 1 (
                 </section>
                 ```
         }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
     )
 
-    region upload (
-        name: Upload a bill
-        type: staticContent
+    region preflight (
+        name: Service status
+        type: plSqlDynamicContent
+        source {
+            plsqlCode: apex_util.prn(p_clob => bd_ui.preflight_banner_html, p_escape => false);
+        }
         layout {
-            sequence: 20
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region recent-bills (
+        name: Recent bills
+        type: plSqlDynamicContent
+        source {
+            plsqlCode: apex_util.prn(p_clob => bd_ui.recent_bills_html(12), p_escape => false);
+        }
+        layout {
+            sequence: 30
             slot: body
         }
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
-            icon: fa-cloud-upload
+            icon: fa-clock-o
         }
+    )
+
+    region upload (
+        name: Upload a bill
+        type: staticContent
         source {
             htmlCode:
                 ```html
@@ -115,61 +120,14 @@ page 1 (
                 </div>
                 ```
         }
-    )
-
-    region recent-bills (
-        name: Recent bills
-        type: plSqlDynamicContent
         layout {
-            sequence: 30
+            sequence: 20
             slot: body
         }
         appearance {
             template: @/standard
             templateOptions: #DEFAULT#
-            icon: fa-clock-o
-        }
-        source {
-            plsqlCode:
-                ```plsql
-                return bd_ui.recent_bills_html(12);
-                ```
-        }
-    )
-
-    process upload-part (
-        name: UPLOAD_PART
-        type: executeCode
-        source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_upload_part;
-                ```
-        }
-        execution {
-            sequence: 10
-            point: ajaxCallback
-        }
-        advanced {
-            executionMappingIdentifier: 7100100
-        }
-    )
-
-    process create-bill (
-        name: CREATE_BILL
-        type: executeCode
-        source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_create_bill;
-                ```
-        }
-        execution {
-            sequence: 20
-            point: ajaxCallback
-        }
-        advanced {
-            executionMappingIdentifier: 7100101
+            icon: fa-cloud-upload
         }
     )
 
@@ -177,10 +135,7 @@ page 1 (
         name: BILL_STATUS
         type: executeCode
         source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_bill_status;
-                ```
+            plsqlCode: bd_ui.ajax_bill_status;
         }
         execution {
             sequence: 30
@@ -191,4 +146,35 @@ page 1 (
         }
     )
 
+    process create-bill (
+        name: CREATE_BILL
+        type: executeCode
+        source {
+            plsqlCode: bd_ui.ajax_create_bill;
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100101
+        }
+    )
+
+    process upload-part (
+        name: UPLOAD_PART
+        type: executeCode
+        source {
+            plsqlCode: bd_ui.ajax_upload_part;
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100100
+        }
+    )
+
 )
+

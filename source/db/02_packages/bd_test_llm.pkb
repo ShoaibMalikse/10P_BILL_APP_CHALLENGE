@@ -267,9 +267,17 @@ as
          where log_id = (select max(log_id) from bd_llm_log where log_id > l_max_id);
         bd_test.assert_true('vision call logged', l_log.log_id = bd_llm.last_call().log_id);
         bd_test.assert_eq('log purpose', l_log.purpose, 'TEST');
-        bd_test.assert_eq('log placeholder', jv(l_log.request_json, '$.messages[0].content[0].source.data'), '<image 4500 bytes>');
+        if bd_llm.current_provider = 'gemini' then
+            bd_test.assert_eq('log placeholder', jv(l_log.request_json, '$.contents[0].parts[0].inline_data.data'), '<image 4500 bytes>');
+        else
+            bd_test.assert_eq('log placeholder', jv(l_log.request_json, '$.messages[0].content[0].source.data'), '<image 4500 bytes>');
+        end if;
         bd_test.assert_true('log has no base64', not contains(l_log.request_json, dbms_lob.substr(bd_llm.to_base64(l_imgs(1).content), 100, 1000)));
-        bd_test.assert_eq('log strict', jv(l_log.request_json, '$.tools[0].strict'), 'true');
+        if bd_llm.current_provider = 'gemini' then
+            bd_test.assert_eq('log forced call', jv(l_log.request_json, '$.toolConfig.functionCallingConfig.mode'), 'ANY');
+        else
+            bd_test.assert_eq('log strict', jv(l_log.request_json, '$.tools[0].strict'), 'true');
+        end if;
         if l_pre like 'MISSING%' then
             bd_test.assert_eq('vision without key -> BD-00201', l_log.error_code, 'BD-00201');
         end if;

@@ -1,14 +1,14 @@
-file "bd-app.css" (
+file bd-app.css (
     mimeType: text/css
     charSet: utf-8
 )
 
-file "bd-app.js" (
+file bd-app.js (
     mimeType: text/javascript
     charSet: utf-8
 )
 
-file "bd-upload.js" (
+file bd-upload.js (
     mimeType: text/javascript
     charSet: utf-8
 )

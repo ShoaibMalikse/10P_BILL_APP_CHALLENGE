@@ -10,6 +10,9 @@ page 2 (
     region breadcrumb (
         name: Breadcrumb
         type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
         layout {
             sequence: 10
             slot: breadcrumbBar
@@ -17,9 +20,6 @@ page 2 (
         appearance {
             template: @/title-bar
             templateOptions: #DEFAULT#
-        }
-        source {
-            breadcrumb: @breadcrumb
         }
         componentAppearance {
             breadcrumbTemplate: @/breadcrumb
@@ -30,6 +30,9 @@ page 2 (
     region detail (
         name: Bill detail
         type: plSqlDynamicContent
+        source {
+            plsqlCode: apex_util.prn(p_clob => bd_ui.bill_detail_html(to_number(:P2_BILL_ID default null on conversion error)), p_escape => false);
+        }
         layout {
             sequence: 10
             slot: body
@@ -38,12 +41,6 @@ page 2 (
             template: @/standard
             templateOptions: #DEFAULT#
             icon: fa-receipt
-        }
-        source {
-            plsqlCode:
-                ```plsql
-                return bd_ui.bill_detail_html(to_number(:P2_BILL_ID default null on conversion error));
-                ```
         }
     )
 
@@ -60,10 +57,7 @@ page 2 (
         name: BILL_STATUS
         type: executeCode
         source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_bill_status;
-                ```
+            plsqlCode: bd_ui.ajax_bill_status;
         }
         execution {
             sequence: 20
@@ -78,10 +72,7 @@ page 2 (
         name: IMAGE
         type: executeCode
         source {
-            plsqlCode:
-                ```plsql
-                bd_ui.ajax_image;
-                ```
+            plsqlCode: bd_ui.ajax_image;
         }
         execution {
             sequence: 30
@@ -93,3 +84,4 @@ page 2 (
     )
 
 )
+
