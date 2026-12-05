@@ -42,20 +42,168 @@ page 4 (
         source {
             htmlCode:
                 ```html
-                <div class="bd-placeholder">
-                    <span class="bd-placeholder__icon fa fa-file-csv" aria-hidden="true"></span>
-                    <div>
-                        <h2 class="bd-placeholder__title">Decode many bills and download the CSV files</h2>
-                        <p class="bd-muted">Choose a folder or several bill images, plus the two CSV templates (the bundled test templates are used by default), then start the run.</p>
-                        <ul class="bd-placeholder__list">
-                            <li>Bills are processed in the background, three at a time</li>
-                            <li>A live progress grid shows the status of each bill</li>
-                            <li>Download level1.csv and level2.csv when the run finishes</li>
-                            <li>A validation report checks row counts, empty cells, JSON and column order</li>
-                        </ul>
+                <div class="bd-batch" data-bd-widget="batch">
+                    <ol class="bd-steps-list">
+                        <li>Choose the bill images (PNG or JPEG). The file name decides the provider, for example KESC_0001.</li>
+                        <li>Optionally choose the two template CSVs. Without them, the bundled templates are used.</li>
+                        <li>Start the run, watch the progress, then download the two CSV files.</li>
+                    </ol>
+                    <div class="bd-dropzone" role="button" tabindex="0" data-bd-batch-drop aria-describedby="bd-batch-hint" aria-label="Choose bill images for the batch">
+                        <span class="bd-dropzone__icon fa fa-images" aria-hidden="true"></span>
+                        <p class="bd-dropzone__title">Drop several bill images here, or click to choose</p>
+                        <p class="bd-dropzone__hint" id="bd-batch-hint" data-bd-batch-count>No files chosen yet.</p>
                     </div>
+                    <input type="file" class="bd-sr-only" data-bd-batch-files accept="image/png,image/jpeg" multiple tabindex="-1" aria-label="Bill image files">
+                    <div class="bd-row bd-mt-3">
+                        <label class="bd-label" for="bd-tpl1">Level 1 template (optional)</label>
+                        <input type="file" id="bd-tpl1" class="bd-input" accept=".csv,text/csv" data-bd-tpl1>
+                        <label class="bd-label" for="bd-tpl2">Level 2 template (optional)</label>
+                        <input type="file" id="bd-tpl2" class="bd-input" accept=".csv,text/csv" data-bd-tpl2>
+                    </div>
+                    <div class="bd-row bd-mt-3">
+                        <button type="button" class="bd-btn bd-btn--primary" data-bd-batch-start disabled><span class="fa fa-play" aria-hidden="true"></span> Start run</button>
+                        <span class="bd-muted" role="status" aria-live="polite" data-bd-batch-msg></span>
+                    </div>
+                    <div class="bd-alert bd-alert--danger" role="alert" data-bd-error hidden></div>
+                    <div class="bd-progress-bar" hidden data-bd-batch-bar><div class="bd-progress-bar__fill" data-bd-batch-fill></div></div>
+                    <div class="bd-tablewrap" data-bd-batch-grid hidden>
+                        <table class="bd-table"><caption class="bd-sr-only">Progress per bill</caption>
+                            <thead><tr><th scope="col">Bill</th><th scope="col">Status</th><th scope="col">Note</th></tr></thead>
+                            <tbody data-bd-batch-rows></tbody></table>
+                    </div>
+                    <div class="bd-row bd-mt-3" data-bd-batch-downloads hidden>
+                        <button type="button" class="bd-btn bd-btn--primary" data-bd-download="1"><span class="fa fa-download" aria-hidden="true"></span> Download level1.csv</button>
+                        <button type="button" class="bd-btn bd-btn--primary" data-bd-download="2"><span class="fa fa-download" aria-hidden="true"></span> Download level2.csv</button>
+                    </div>
+                    <div class="bd-validation" data-bd-batch-validation hidden aria-live="polite"></div>
                 </div>
                 ```
+        }
+    )
+
+    process upload-part (
+        name: UPLOAD_PART
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_upload_part;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100203
+        }
+    )
+
+    process create-bill (
+        name: CREATE_BILL
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_create_bill;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100204
+        }
+    )
+
+    process run-create (
+        name: RUN_CREATE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_run_create;
+                ```
+        }
+        execution {
+            sequence: 40
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100205
+        }
+    )
+
+    process run-start (
+        name: RUN_START
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_run_start;
+                ```
+        }
+        execution {
+            sequence: 50
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100206
+        }
+    )
+
+    process run-status (
+        name: RUN_STATUS
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_run_status;
+                ```
+        }
+        execution {
+            sequence: 60
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100207
+        }
+    )
+
+    process run-validate (
+        name: RUN_VALIDATE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_run_validate;
+                ```
+        }
+        execution {
+            sequence: 70
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100208
+        }
+    )
+
+    process csv (
+        name: CSV
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_csv;
+                ```
+        }
+        execution {
+            sequence: 80
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100209
         }
     )
 

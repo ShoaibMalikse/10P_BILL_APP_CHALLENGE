@@ -27,9 +27,9 @@ page 2 (
         }
     )
 
-    region summary (
-        name: Bill summary
-        type: staticContent
+    region detail (
+        name: Bill detail
+        type: plSqlDynamicContent
         layout {
             sequence: 10
             slot: body
@@ -40,63 +40,55 @@ page 2 (
             icon: fa-receipt
         }
         source {
-            htmlCode:
-                ```html
-                <div class="bd-grid" role="list" aria-label="Bill summary (sample layout)">
-                    <div class="bd-stat" role="listitem">
-                        <span class="bd-stat__label">Payable within due date</span>
-                        <span class="bd-stat__value">&mdash;</span>
-                        <span class="bd-stat__hint">PKR amount as printed</span>
-                    </div>
-                    <div class="bd-stat bd-stat--accent" role="listitem">
-                        <span class="bd-stat__label">Due date</span>
-                        <span class="bd-stat__value">&mdash;</span>
-                        <span class="bd-stat__hint">With a countdown</span>
-                    </div>
-                    <div class="bd-stat bd-stat--ok" role="listitem">
-                        <span class="bd-stat__label">Units consumed</span>
-                        <span class="bd-stat__value">&mdash;</span>
-                        <span class="bd-stat__hint">kWh this month</span>
-                    </div>
-                    <div class="bd-stat bd-stat--warn" role="listitem">
-                        <span class="bd-stat__label">Payable after due date</span>
-                        <span class="bd-stat__value">&mdash;</span>
-                        <span class="bd-stat__hint">Highest late amount</span>
-                    </div>
-                </div>
+            plsqlCode:
+                ```plsql
+                return bd_ui.bill_detail_html(to_number(:P2_BILL_ID default null on conversion error));
                 ```
         }
     )
 
-    region details (
-        name: Bill details
-        type: staticContent
+    pageItem P2_BILL_ID (
+        type: hidden
         layout {
-            sequence: 20
-            slot: body
+            sequence: 10
+            region: @detail
+            slot: regionBody
         }
-        appearance {
-            template: @/standard
-            templateOptions: #DEFAULT#
-            icon: fa-file-text-o
-        }
+    )
+
+    process bill-status (
+        name: BILL_STATUS
+        type: executeCode
         source {
-            htmlCode:
-                ```html
-                <div class="bd-placeholder">
-                    <span class="bd-placeholder__icon fa fa-file-image-o" aria-hidden="true"></span>
-                    <div>
-                        <h2 class="bd-placeholder__title">The full breakdown of one bill</h2>
-                        <p class="bd-muted">Open a bill from the Upload page to see it here. This page will show:</p>
-                        <ul class="bd-placeholder__list">
-                            <li>The bill image with zoom, pan and rotate, linked to each extracted field</li>
-                            <li>Dates and meter readings, then the charges and taxes tables with totals and check marks</li>
-                            <li>Late-payment tiers, the FPA reference and net-metering details</li>
-                            <li>Tabs: Explained, History, Level 1 JSON, Validation and LLM log</li>
-                        </ul>
-                    </div>
-                </div>
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_bill_status;
                 ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100200
+        }
+    )
+
+    process image (
+        name: IMAGE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_image;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100201
         }
     )
 

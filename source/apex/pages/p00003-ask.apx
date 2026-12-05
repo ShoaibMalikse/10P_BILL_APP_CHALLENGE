@@ -29,7 +29,7 @@ page 3 (
 
     region ask (
         name: Ask about your bill
-        type: staticContent
+        type: plSqlDynamicContent
         layout {
             sequence: 10
             slot: body
@@ -40,26 +40,37 @@ page 3 (
             icon: fa-comments-o
         }
         source {
-            htmlCode:
-                ```html
-                <div class="bd-placeholder">
-                    <span class="bd-placeholder__icon fa fa-comments-o" aria-hidden="true"></span>
-                    <div>
-                        <h2 class="bd-placeholder__title">Questions and answers about one bill</h2>
-                        <p class="bd-muted">A chat about the selected bill, with the 12 standard questions offered as suggestion chips. Every number in an answer is calculated from what the bill shows.</p>
-                        <ul class="bd-placeholder__list">
-                            <li>Estimated answers carry a badge and name the method used</li>
-                            <li>An expandable "How we calculated this" lists the facts behind each answer</li>
-                            <li>Source chips point back to the lines on the bill</li>
-                        </ul>
-                        <div class="bd-row bd-mt-3" aria-label="Answer badge examples">
-                            <span class="bd-badge bd-badge--estimate">Estimate</span>
-                            <span class="bd-badge bd-badge--ok">From the bill</span>
-                            <span class="bd-badge bd-badge--warn">Not shown on bill</span>
-                        </div>
-                    </div>
-                </div>
+            plsqlCode:
+                ```plsql
+                return bd_ui.ask_html(to_number(:P3_BILL_ID default null on conversion error));
                 ```
+        }
+    )
+
+    pageItem P3_BILL_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @ask
+            slot: regionBody
+        }
+    )
+
+    process ask (
+        name: ASK
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_ask;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100202
         }
     )
 

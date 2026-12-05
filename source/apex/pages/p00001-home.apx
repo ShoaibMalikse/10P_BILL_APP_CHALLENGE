@@ -27,6 +27,25 @@ page 1 (
         }
     )
 
+    region preflight (
+        name: Service status
+        type: plSqlDynamicContent
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        source {
+            plsqlCode:
+                ```plsql
+                return bd_ui.preflight_banner_html;
+                ```
+        }
+    )
+
     region hero (
         name: Decode your electricity bill
         type: staticContent
@@ -70,12 +89,29 @@ page 1 (
         source {
             htmlCode:
                 ```html
-                <div class="bd-dropzone is-disabled" role="button" tabindex="0" aria-disabled="true"
-                     aria-describedby="bd-dropzone-hint">
-                    <span class="bd-dropzone__icon fa fa-cloud-upload" aria-hidden="true"></span>
-                    <p class="bd-dropzone__title">Drop a bill image here, or click to choose</p>
-                    <p class="bd-dropzone__hint" id="bd-dropzone-hint">JPG or PNG photo or scan of a K-Electric, LESCO or IESCO bill. On a phone you can take a photo. Uploading is coming soon.</p>
-                    <span class="bd-badge bd-badge--warn">Coming soon</span>
+                <div class="bd-upload" data-bd-widget="upload">
+                    <div class="bd-dropzone" role="button" tabindex="0" aria-describedby="bd-dropzone-hint" aria-label="Choose a bill image to upload">
+                        <span class="bd-dropzone__icon fa fa-cloud-upload" aria-hidden="true"></span>
+                        <p class="bd-dropzone__title">Drop a bill image here, or click to choose</p>
+                        <p class="bd-dropzone__hint" id="bd-dropzone-hint">JPG or PNG photo or scan of a K-Electric, LESCO or IESCO bill.</p>
+                    </div>
+                    <input type="file" class="bd-sr-only" data-bd-file accept="image/png,image/jpeg" tabindex="-1" aria-label="Bill image file">
+                    <input type="file" class="bd-sr-only" data-bd-camera accept="image/*" capture="environment" tabindex="-1" aria-label="Take a photo of a bill">
+                    <div class="bd-row bd-mt-3">
+                        <button type="button" class="bd-btn bd-btn--ghost bd-camera-btn" data-bd-camera-btn><span class="fa fa-camera" aria-hidden="true"></span> Take a photo</button>
+                    </div>
+                    <div class="bd-preview" data-bd-preview hidden>
+                        <img class="bd-preview__img" alt="Preview of the selected bill" data-bd-preview-img>
+                        <span class="bd-preview__name" data-bd-preview-name></span>
+                    </div>
+                    <ol class="bd-stepper" data-bd-stepper hidden aria-label="Processing steps">
+                        <li data-bd-step="upload">Uploading</li>
+                        <li data-bd-step="read">Reading bill</li>
+                        <li data-bd-step="check">Checking numbers</li>
+                        <li data-bd-step="answer">Answering</li>
+                    </ol>
+                    <p class="bd-upload__msg" role="status" aria-live="polite" data-bd-msg></p>
+                    <div class="bd-alert bd-alert--danger" role="alert" data-bd-error hidden></div>
                 </div>
                 ```
         }
@@ -83,7 +119,7 @@ page 1 (
 
     region recent-bills (
         name: Recent bills
-        type: staticContent
+        type: plSqlDynamicContent
         layout {
             sequence: 30
             slot: body
@@ -94,21 +130,64 @@ page 1 (
             icon: fa-clock-o
         }
         source {
-            htmlCode:
-                ```html
-                <div class="bd-placeholder">
-                    <span class="bd-placeholder__icon fa fa-clock-o" aria-hidden="true"></span>
-                    <div>
-                        <h2 class="bd-placeholder__title">Your recent bills will appear here</h2>
-                        <p class="bd-muted">Each bill shows as a card with the provider, billing month, amount payable and its check status.</p>
-                        <div class="bd-row bd-mt-3" aria-label="Status badge examples">
-                            <span class="bd-badge bd-badge--ok">Checked</span>
-                            <span class="bd-badge bd-badge--warn">Needs review</span>
-                            <span class="bd-badge bd-badge--estimate">Estimate</span>
-                        </div>
-                    </div>
-                </div>
+            plsqlCode:
+                ```plsql
+                return bd_ui.recent_bills_html(12);
                 ```
+        }
+    )
+
+    process upload-part (
+        name: UPLOAD_PART
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_upload_part;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100100
+        }
+    )
+
+    process create-bill (
+        name: CREATE_BILL
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_create_bill;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100101
+        }
+    )
+
+    process bill-status (
+        name: BILL_STATUS
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                bd_ui.ajax_bill_status;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 7100102
         }
     )
 

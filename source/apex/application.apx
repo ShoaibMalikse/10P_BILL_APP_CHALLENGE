@@ -32,7 +32,10 @@ app UTILITY-BILL-DECODER (
         addBuiltWithApexToFooter: false
     }
     javaScript {
-        fileUrls: #APP_FILES#bd-app.js
+        fileUrls: [
+            #APP_FILES#bd-app.js
+            #APP_FILES#bd-upload.js
+        ]
     }
     css {
         fileUrls: #APP_FILES#bd-app.css
@@ -44,6 +47,9 @@ app UTILITY-BILL-DECODER (
     }
     authentication {
         scheme: @oracle-apex-accounts
+    }
+    errorHandling {
+        errorHandlingFunctionName: bd_ui.apex_error_handler
     }
     runtime {
         allowFeedback: true

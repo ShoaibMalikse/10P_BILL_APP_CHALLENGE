@@ -8,6 +8,11 @@ file "bd-app.js" (
     charSet: utf-8
 )
 
+file "bd-upload.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
 file "icons/app-icon-144-rounded.png" (
     mimeType: image/png
     charSet: utf-8
