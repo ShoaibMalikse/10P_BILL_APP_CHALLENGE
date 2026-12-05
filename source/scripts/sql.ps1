@@ -10,6 +10,8 @@
                                    SQLcl 26.1 cannot import APEX 26.2 APEXlang)
     SQLCL_CONN  saved connection  (default: billclg; create once with
                                    conn -save billclg -savepwd BILLCLG@//localhost:1521/FREEPDB1)
+    DB_USER, DB_PASSWORD, DB_CONNECT  used instead when SQLCL_CONN is not set
+                                   (e.g. loaded from .env by install.ps1)
   Runs from the repository root, so relative paths in scripts resolve against it.
 #>
 param(
@@ -41,9 +43,18 @@ try {
     # that breaks the first command, and Git Bash stdin fails with "Incorrect function".
     # define off: an '&' in PL/SQL text (e.g. "Billing & Payment") otherwise prompts and
     # silently skips the compile ("Substitution cancelled"). Scripts that need &1 turn it on.
-    [System.IO.File]::WriteAllText($tmp, "set sqlblanklines on`nset define off`n$body`nexit`n", (New-Object System.Text.UTF8Encoding $false))
+    # Connection: a SQLcl saved connection (SQLCL_CONN, default billclg) or, when
+    # DB_USER + DB_PASSWORD + DB_CONNECT are set and SQLCL_CONN is not, a connect
+    # line written only into this temp script (deleted below), never on a command line.
+    $connectLine = ''
+    $target = "-name $conn"
+    if (-not $env:SQLCL_CONN -and $env:DB_USER -and $env:DB_PASSWORD -and $env:DB_CONNECT) {
+        $connectLine = "connect $($env:DB_USER)/`"$($env:DB_PASSWORD)`"@$($env:DB_CONNECT)`n"
+        $target = '/nolog'
+    }
+    [System.IO.File]::WriteAllText($tmp, "${connectLine}set sqlblanklines on`nset define off`n$body`nexit`n", (New-Object System.Text.UTF8Encoding $false))
     Push-Location $repo
-    cmd /c "`"$bin`" -thin -S -name $conn < `"$tmp`" 2>nul"
+    cmd /c "`"$bin`" -thin -S $target < `"$tmp`" 2>nul"
     $code = $LASTEXITCODE
     Pop-Location
     exit $code
