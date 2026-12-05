@@ -5,3 +5,4 @@
 *.docx binary
 # inputs must stay byte-identical
 data/** -text
+output/** -text
