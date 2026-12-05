@@ -444,6 +444,9 @@ as
                 if l_units is not null and l_rate is not null then
                     l_t := l_t || ': ' || u(l_units) || ' units x PKR ' || to_char(l_rate, 'FM990.0999', 'NLS_NUMERIC_CHARACTERS=''.,''')
                                || ' per unit = ' || pkr(round(l_units * l_rate, 2)) || '.';
+                elsif l_units = 0 then
+                    -- a printed 0 units: no per-unit rate can be worked out
+                    l_t := l_t || ': the fuel adjustment note shows 0 units for that month, so no per-unit rate can be worked out.';
                 elsif l_units is not null then
                     l_t := l_t || ': ' || pkr(nvl(l_ramt, l_amt)) || ' on ' || u(l_units) || ' units (about PKR '
                                || bd_parse.fmt_num(nvl(l_ramt, l_amt) / l_units, 2) || ' per unit, worked out from those two figures)'
@@ -1357,12 +1360,26 @@ as
 
     procedure answer_all(p_bill_id in number) is
         l_a     t_answer;
+        l_empty t_answer;
         l_q     varchar2(4000);
         l_code  varchar2(100);
     begin
         select regexp_replace(bill_code, '^FX_', '') into l_code from bd_bill where bill_id = p_bill_id;
         for i in 1 .. 12 loop
-            l_a := answer_canonical(p_bill_id, 'Q' || i);
+            -- one failing builder must not cost the other 11 answers
+            begin
+                l_a := answer_canonical(p_bill_id, 'Q' || i);
+            exception
+                when others then
+                    l_a := l_empty;
+                    l_a.question_id := 'Q' || i;
+                    l_a.answer_text := 'We could not work out this answer from the figures read from this bill, '
+                        || 'so no number is given here rather than a possibly wrong one.';
+                    l_a.method_note := 'The calculation for this question stopped on an unexpected value in the bill data.';
+                    l_a.is_estimate := 'N';
+                    l_a.facts_json  := json_object('error' value substr(dbms_utility.format_error_stack, 1, 1000),
+                                                   'backtrace' value substr(dbms_utility.format_error_backtrace, 1, 1000));
+            end;
             select max(question) into l_q
               from bd_question_template
              where bill_code = l_code and question_id = 'Q' || i;

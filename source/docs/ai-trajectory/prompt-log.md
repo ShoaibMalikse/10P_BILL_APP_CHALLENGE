@@ -46,3 +46,10 @@ Decisions:
 - Free-tier inputs may be used by Google to improve its products. Training/test bill images are public challenge data, but this is disclosed in the README.
 - First live run: KESC_0008 through ORDS → 12/12 validation checks pass on pass 1, 18/18 Level 1 keys match the hand-checked fixture.
 - Bug found by that run: an ORDS handler read `:body` twice (ORDS allows one read), so uploads arrived empty. Fixed by reading it into a local BLOB once.
+
+## 2026-12-05: public app and first full test-bill run
+
+- The user made the app public in App Builder (a no-authentication scheme). Per standing rule 1, the app was exported and the APEXlang files synced before any further edit.
+- Browser testing without a login found and fixed: Dynamic Content regions that `return`ed HTML (PLS-00372), the Ask form nested inside the APEX page form, number formatting, preflight pinging the API on every pooled session, and test fixtures showing in the UI lists.
+- First `generate.ps1` run on the 10 test bills (run 44): 10/10 extracted by `gemini-3.5-flash` on the first pass. Two LESCO bills errored in the PL/SQL answer builders: Q3 divided by an FPA-reference unit count of 0. Fixed generically (0 units → no per-unit rate is stated), and `answer_all` now isolates each question, so one failing builder cannot cost the other 11 answers. The CSVs were rebuilt from stored data (no new LLM calls): 10/120 rows, validator 18/18 PASS. Bill consistency checks: 0 fail; 4 warnings, all on IESCO bills, kept as printed (design rule 7).
+- `generate.ps1` fix: the curl config with the OAuth secret now goes through a BOM-free temp file (Windows PowerShell piping added a BOM that curl rejected).

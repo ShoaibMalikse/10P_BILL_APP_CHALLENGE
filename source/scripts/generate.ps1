@@ -87,8 +87,16 @@ function Invoke-Curl([string[]]$CurlArgs, [string]$Config) {
     # returns the exit code; HTTP status -> $script:Code, body -> $BodyFile
     $all = @('-sS', '--connect-timeout', '10', '-o', $BodyFile, '-w', '%{http_code}') + $CurlArgs
     $ErrorActionPreference = 'Continue'   # native stderr must not become a terminating error
-    if ($Config) { $all = @('-K', '-') + $all; $out = $Config | & curl.exe @all 2>&1 }
-    else         { $out = & curl.exe @all 2>&1 }
+    # Secrets go in a curl config file (never on the command line). Written without a BOM:
+    # piping a string from Windows PowerShell prepends one, which curl rejects.
+    $cfgFile = $null
+    if ($Config) {
+        $cfgFile = Join-Path $Work ('cfg_' + [guid]::NewGuid().ToString('N'))
+        [IO.File]::WriteAllText($cfgFile, $Config, (New-Object Text.UTF8Encoding $false))
+        $all = @('-K', $cfgFile) + $all
+    }
+    try     { $out = & curl.exe @all 2>&1 }
+    finally { if ($cfgFile) { Remove-Item $cfgFile -Force -ErrorAction SilentlyContinue } }
     $rc = $LASTEXITCODE
     $txt = ($out | ForEach-Object { "$_" }) -join ''
     if ($rc -eq 0 -and $txt -match '(\d{3})$') { $script:Code = [int]$Matches[1] } else { $script:Code = 0 }
