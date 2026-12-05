@@ -53,3 +53,12 @@ Decisions:
 - Browser testing without a login found and fixed: Dynamic Content regions that `return`ed HTML (PLS-00372), the Ask form nested inside the APEX page form, number formatting, preflight pinging the API on every pooled session, and test fixtures showing in the UI lists.
 - First `generate.ps1` run on the 10 test bills (run 44): 10/10 extracted by `gemini-3.5-flash` on the first pass. Two LESCO bills errored in the PL/SQL answer builders: Q3 divided by an FPA-reference unit count of 0. Fixed generically (0 units → no per-unit rate is stated), and `answer_all` now isolates each question, so one failing builder cannot cost the other 11 answers. The CSVs were rebuilt from stored data (no new LLM calls): 10/120 rows, validator 18/18 PASS. Bill consistency checks: 0 fail; 4 warnings, all on IESCO bills, kept as printed (design rule 7).
 - `generate.ps1` fix: the curl config with the OAuth secret now goes through a BOM-free temp file (Windows PowerShell piping added a BOM that curl rejected).
+
+## 2026-12-05: README, installer and trajectory export
+
+User prompts: "README and install script", then "Trajectory export".
+
+Decisions:
+- `install.ps1` does the whole install in one command and is re-runnable. Secrets come from `.env` and go only into APEX Web Credentials or a temporary SQL file that is deleted afterwards.
+- `BD_LLM_LOG` is exported by code (`python source/scripts/export_llm_log.py`), so it can be refreshed after any later run. Full prompt texts and EXTRACT/VERIFY request bodies are not repeated: each row carries the prompt name, version and SHA-256, and the prompts are versioned in `source/prompts/`. Images were never logged. Gemini's opaque `thoughtSignature` blobs are dropped. As a safety net, digit runs of 9 or more and key-like strings are masked. The check found no bill identifiers (the `record_bill` schema has no identifier fields); the 29 masked values were Gemini function-call ids.
+- The log includes the failed calls (rate limits, missing-key tests) as well as the successful ones, so the trajectory shows the real path.
