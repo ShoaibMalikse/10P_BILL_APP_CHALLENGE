@@ -19,7 +19,10 @@ page 1 (
         }
         appearance {
             template: @/title-bar
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
         }
         componentAppearance {
             breadcrumbTemplate: @/breadcrumb

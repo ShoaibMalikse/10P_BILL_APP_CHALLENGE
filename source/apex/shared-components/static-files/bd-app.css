@@ -230,8 +230,11 @@ a.bd-card:focus-visible,
     border-radius: var(--bd-radius);
     background: var(--bd-surface);
     box-shadow: var(--bd-shadow);
+    min-width: 0;                    /* may shrink inside grid/flex rows */
+    container-type: inline-size;     /* value text scales to the card width */
 }
 .bd-stat__label {
+    overflow-wrap: anywhere;
     font-size: var(--bd-fs-xs);
     font-weight: 600;
     letter-spacing: .04em;
@@ -241,10 +244,12 @@ a.bd-card:focus-visible,
 .bd-stat__value {
     font-family: var(--bd-font-num);
     font-size: var(--bd-fs-xl);
+    font-size: clamp(1rem, 9.5cqi, var(--bd-fs-xl));   /* "PKR 12,345.00" fits a narrow card */
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1.15;
     color: var(--bd-text);
+    overflow-wrap: anywhere;
 }
 .bd-stat__hint {
     font-size: var(--bd-fs-sm);
@@ -369,7 +374,7 @@ a.bd-card:focus-visible,
 @media (max-width: 640px) {
     .bd-hero { padding: var(--bd-space-5) var(--bd-space-4); }
     .bd-placeholder { flex-direction: column; padding: var(--bd-space-4); }
-    .bd-stat__value { font-size: var(--bd-fs-lg); }
+    .bd-stat__value { font-size: clamp(1rem, 9.5cqi, var(--bd-fs-lg)); }
 }
 
 /* -----------------------------------------------------------------------------
