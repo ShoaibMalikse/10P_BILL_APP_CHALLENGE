@@ -6,7 +6,7 @@ A hosted workspace gives you App Builder and SQL Workshop, but not SQLcl or DBA 
 |---|---|
 | `f102.sql` | The APEX application (pages, static files `bd-app.css`, `bd-app.js`, `bd-upload.js`). |
 | `1_tables.sql` | All tables, indexes, audit triggers and views (`source/db/01_ddl.sql`). |
-| `2_packages.sql` | All 18 `BD_*` packages: every spec, then every body. |
+| `2_packages_part1.sql`, `2_packages_part2.sql` | All 18 `BD_*` packages: every spec, then every body. Split in two because SQL Scripts rejects a script over 500,000 bytes. |
 | `3_config_and_data.sql` | `BD_CONFIG` defaults, the versioned LLM prompts, the bundled CSV templates, then the settings for a hosted workspace, a recompile, and an error report. |
 
 Every object is prefixed `BD_`. The scripts are re-runnable. They are generated from the same files `install.ps1` runs, so don't edit them. Rebuild them after any change to `source/db/`:
@@ -20,7 +20,7 @@ python -I source/scripts/build_cloud_install.py
 
 1. **Import the app.** In App Builder > Import, upload `f102.sql` and choose **Auto Assign New Application ID** (application IDs are shared across the whole apex.oracle.com instance, so 102 is taken). Install it into the workspace schema. Skip "Install Supporting Objects".
 2. **Create the tables.** In SQL Workshop > SQL Scripts > Upload, upload `1_tables.sql` and run it.
-3. **Create the packages.** Upload `2_packages.sql` and run it. The run log shows each package as created.
+3. **Create the packages.** Upload and run `2_packages_part1.sql`, then `2_packages_part2.sql`. The run log shows each package as created. Some bodies may show as invalid until step 4 recompiles the schema.
 4. **Load configuration and data.** Upload `3_config_and_data.sql` and run it. This also:
    - sets `HTTP_WALLET_PATH` to `INSTANCE`, so HTTPS calls use the APEX instance wallet;
    - stores the new application ID in `BD_CONFIG.APP_ID` (it looks up the app by its alias, `UTILITY-BILL-DECODER`, so do step 1 first);

@@ -4,7 +4,8 @@ workspace (e.g. apex.oracle.com), where SQLcl and DBA scripts cannot be used.
 Usage (repo root):  python -I source/scripts/build_cloud_install.py
 Writes source/db/apex_oracle_com/:
   1_tables.sql            01_ddl.sql                    (tables, indexes, triggers, views)
-  2_packages.sql          02_packages: all specs, then all bodies
+  2_packages_partN.sql    02_packages: all specs, then all bodies, split at file
+                          boundaries so each script stays under SQL Scripts' 500,000-byte limit
   3_config_and_data.sql   04_seed_config + 06_prompts + 07_default_templates,
                           hosted-workspace settings, recompile and an error report
 
@@ -22,6 +23,7 @@ OUT = os.path.join(DB, 'apex_oracle_com')
 
 DROP = re.compile(r'^(set (define|feedback|serveroutput|verify|sqlblanklines|heading)\b.*'
                   r'|prompt\b.*|whenever sqlerror\b.*|show errors\s*|column \S+ new_value\b.*)$')
+MAX_BYTES = 400000   # SQL Workshop > SQL Scripts rejects scripts over 500,000 bytes
 EXEC = re.compile(r'^exec (.+?);?\s*$')
 
 HEADER = """--------------------------------------------------------------------------------
@@ -95,7 +97,10 @@ def write(name, parts):
         text += CLOUD_SETTINGS
     with open(os.path.join(OUT, name), 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
-    print('%-24s %7d bytes, %d SQLcl lines dropped' % (name, len(text.encode('utf-8')), len(dropped)))
+    size = len(text.encode('utf-8'))
+    if size > 500000:
+        raise SystemExit('%s is %d bytes, over the 500,000-byte SQL Scripts limit' % (name, size))
+    print('%-24s %7d bytes, %d SQLcl lines dropped' % (name, size, len(dropped)))
     return dropped
 
 
@@ -104,8 +109,20 @@ def main():
     pk = os.path.join(DB, '02_packages')
     dropped = []
     dropped += write('1_tables.sql', [os.path.join(DB, '01_ddl.sql')])
-    dropped += write('2_packages.sql', sorted(glob.glob(os.path.join(pk, '*.pks')))
-                     + sorted(glob.glob(os.path.join(pk, '*.pkb'))))
+    files = sorted(glob.glob(os.path.join(pk, '*.pks'))) + sorted(glob.glob(os.path.join(pk, '*.pkb')))
+    parts, cur, size = [], [], 0
+    for f in files:
+        n = os.path.getsize(f)
+        if cur and size + n > MAX_BYTES:
+            parts.append(cur)
+            cur, size = [], 0
+        cur.append(f)
+        size += n
+    parts.append(cur)
+    for old in glob.glob(os.path.join(OUT, '2_packages*.sql')):
+        os.remove(old)
+    for i, part in enumerate(parts, 1):
+        dropped += write('2_packages_part%d.sql' % i, part)
     dropped += write('3_config_and_data.sql', [os.path.join(DB, f) for f in
                      ('04_seed_config.sql', '06_prompts.sql', '07_default_templates.sql')])
     for d in dropped:

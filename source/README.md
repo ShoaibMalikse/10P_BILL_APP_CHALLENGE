@@ -82,7 +82,7 @@ On Linux or macOS, run the same files with SQLcl in this order. Steps 2 to 5 nee
 
 Uninstall: `@source/db/99_uninstall.sql`.
 
-**Hosted APEX (apex.oracle.com), no SQLcl or DBA rights:** import `source/db/apex_oracle_com/f102.sql` in App Builder, then run `1_tables.sql`, `2_packages.sql` and `3_config_and_data.sql` in SQL Workshop > SQL Scripts, then create the `BD_GEMINI` Web Credential. The step-by-step guide is in [source/db/apex_oracle_com/README.md](db/apex_oracle_com/README.md). The scripts are generated from `source/db` by `python -I source/scripts/build_cloud_install.py`.
+**Hosted APEX (apex.oracle.com), no SQLcl or DBA rights:** import `source/db/apex_oracle_com/f102.sql` in App Builder, then run `1_tables.sql`, `2_packages_part1.sql`, `2_packages_part2.sql` and `3_config_and_data.sql` in SQL Workshop > SQL Scripts, then create the `BD_GEMINI` Web Credential. The step-by-step guide is in [source/db/apex_oracle_com/README.md](db/apex_oracle_com/README.md). The scripts are generated from `source/db` by `python -I source/scripts/build_cloud_install.py`.
 
 ### 4. Open the app
 
