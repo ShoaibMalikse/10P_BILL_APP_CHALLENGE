@@ -8,7 +8,7 @@ How AI was used to build and run the Utility Bill Decoder.
 | `prompt-log.md` | The user's key prompts, in order, with the decisions each one led to. |
 | `bd_llm_log.jsonl` | Every runtime LLM call from `BD_LLM_LOG`, one JSON object per line: purpose, model, bill code, run, prompt name/version/hash, tokens, latency, HTTP status, `stop_reason`, errors, and the model's raw response. |
 | `bd_llm_log_summary.md` | Calls, tokens, average latency and errors by purpose and model. |
-| `transcripts/` | Claude Code session transcripts (development conversation), copied in at the end. |
+| `transcripts/` | Claude Code session transcripts as JSONL: `main-session.jsonl` (the orchestrator) and `subagents/` (the specialist workers). The DB password, the author's email and the ORDS client ID are replaced with `<password>`, `<user-email>` and `<ords-client-id>`. Nothing else was changed. |
 
 The runtime prompts are versioned in [`source/prompts/`](../../prompts/): `extract_system_v1.md`, `extract_user_v1.md`, `record_bill.tool.json`, `verify_v1.md`, `router_v1.md`, `answer_system_v1.md`. The `prompt_hash` in each log row is the SHA-256 of the prompt text that was sent.
 
