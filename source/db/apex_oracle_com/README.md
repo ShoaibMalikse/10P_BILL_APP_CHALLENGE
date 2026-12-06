@@ -26,7 +26,8 @@ python -I source/scripts/build_cloud_install.py
    - stores the new application ID in `BD_CONFIG.APP_ID` (it looks up the app by its alias, `UTILITY-BILL-DECODER`, so do step 1 first);
    - recompiles the schema and lists any errors. The error list should be empty.
 5. **Add the API key.** In Workspace Utilities > Web Credentials > Create:
-   - Name and Static ID: `BD_GEMINI`
+   - Name: `BD_GEMINI`
+   - Static ID: type `BD_GEMINI` exactly, in capitals with an underscore. APEX suggests `bd-gemini` from the name, and the app would not find that.
    - Authentication Type: HTTP Header
    - Credential Name: `x-goog-api-key`
    - Credential Secret: your Gemini API key
