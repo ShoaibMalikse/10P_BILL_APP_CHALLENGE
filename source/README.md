@@ -8,6 +8,8 @@
 
 It is built on Oracle APEX 26.2, as APEXlang source files, with ORDS and Oracle AI Database 26ai. **The LLM only reads the bill. Every number in an answer is calculated in PL/SQL.**
 
+**Demo video (1:45):** [demo/demo.mp4](../demo/demo.mp4). It shows opening the app, uploading a bill, the Level 1 details, two questions, and the batch run that generates both CSVs for the 10 test bills. It was recorded on the live app by `source/scripts/record_demo.py`.
+
 **Live app (no login):** http://p1clntirfan.staritcloud.com:81/ords/r/billclg/utility-bill-decoder/home
 
 | Runtime | Version |

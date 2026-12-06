@@ -4,6 +4,8 @@ Oracle APEX 26.2 (APEXlang), ORDS and Oracle AI Database 26ai. The app reads K-E
 
 **Live app (no login):** http://p1clntirfan.staritcloud.com:81/ords/r/billclg/utility-bill-decoder/home
 
+**Demo video (1:45):** [demo/demo.mp4](demo/demo.mp4), recorded on the live app by `source/scripts/record_demo.py`.
+
 **Full documentation:** [source/README.md](source/README.md). It covers install, running the app, CSV generation, AI usage, design decisions and limitations.
 
 ```powershell
