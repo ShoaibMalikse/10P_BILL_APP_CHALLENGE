@@ -23,7 +23,7 @@ python -I source/scripts/build_cloud_install.py
 3. **Create the packages.** Upload and run `2_packages_part1.sql`, then `2_packages_part2.sql`. The run log shows each package as created. Some bodies may show as invalid until step 4 recompiles the schema.
 4. **Load configuration and data.** Upload `3_config_and_data.sql` and run it. This also:
    - sets `HTTP_WALLET_PATH` to `INSTANCE`, so HTTPS calls use the APEX instance wallet;
-   - stores the new application ID in `BD_CONFIG.APP_ID` (it looks up the app by its alias, `UTILITY-BILL-DECODER`, so do step 1 first);
+   - tries to store the new application ID in `BD_CONFIG.APP_ID`. If it can't, the app stores its own ID the first time a bill is uploaded or a batch is started;
    - recompiles the schema and lists any errors. The error list should be empty.
 5. **Add the API key.** In Workspace Utilities > Web Credentials > Create:
    - Name: `BD_GEMINI`

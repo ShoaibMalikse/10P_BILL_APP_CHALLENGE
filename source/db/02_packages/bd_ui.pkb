@@ -51,6 +51,18 @@ create or replace package body bd_ui as
         return case when p_val is null then dash else e(p_val) end;
     end txt;
 
+    -- Background jobs open an APEX session for BD_CONFIG.APP_ID (needed for the Web
+    -- Credential). The app can get a different ID on import (e.g. on apex.oracle.com),
+    -- so the running app writes its own ID there before it starts a job.
+    procedure sync_app_id is
+    begin
+        if apex_application.g_flow_id is not null
+           and nvl(bd_core.get_config('APP_ID'), '-') <> to_char(apex_application.g_flow_id) then
+            bd_core.set_config('APP_ID', to_char(apex_application.g_flow_id));
+            commit;
+        end if;
+    end sync_app_id;
+
     procedure emit(p_obj in json_object_t) is
         l_clob clob := p_obj.to_clob;
         l_len  pls_integer := dbms_lob.getlength(l_clob);
@@ -200,6 +212,7 @@ create or replace package body bd_ui as
         l_o    json_object_t := json_object_t();
         l_run  number := to_number(apex_application.g_x03 default null on conversion error);
     begin
+        sync_app_id;
         if l_orig is null then
             l_orig := l_proc;
         end if;
@@ -314,6 +327,7 @@ create or replace package body bd_ui as
     procedure ajax_run_start is
         l_o json_object_t := json_object_t();
     begin
+        sync_app_id;
         bd_batch.start_run(to_number(apex_application.g_x01), 3, true);
         l_o.put('ok', true);
         emit(l_o);
