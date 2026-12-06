@@ -2092,6 +2092,20 @@ create or replace package body bd_ui as
             fail(sqlerrm);
     end ajax_ping;
 
+    procedure ajax_delete_failed is
+        l_o json_object_t := json_object_t();
+    begin
+        delete from bd_bill where status = 'ERROR';
+        l_o.put('ok', true);
+        l_o.put('deleted', sql%rowcount);
+        commit;
+        emit(l_o);
+    exception
+        when others then
+            rollback;
+            fail(sqlerrm);
+    end ajax_delete_failed;
+
     procedure ajax_set_provider is
         l_o json_object_t := json_object_t();
     begin
@@ -2440,18 +2454,25 @@ create or replace package body bd_ui as
         l      clob;
         l_prov varchar2(40);
         l_n    pls_integer := 0;
+        l_fail pls_integer;
     begin
         l_prov := bd_llm.current_provider;
+        select count(*) into l_fail from bd_bill where status = 'ERROR';
         l := '<div data-bd-widget="admin"><div class="bd-row"><span>Active provider: <strong>' || e(l_prov) || '</strong></span>'
           || '<button type="button" class="bd-btn bd-btn--ghost" data-bd-provider="gemini"' || case when l_prov = 'gemini' then ' disabled' end || '>Use Gemini</button>'
           || '<button type="button" class="bd-btn bd-btn--ghost" data-bd-provider="anthropic"' || case when l_prov = 'anthropic' then ' disabled' end || '>Use Anthropic</button>'
           || '<button type="button" class="bd-btn bd-btn--primary" data-bd-ping>Test connection</button></div>'
           || '<p class="bd-admin__out" role="status" aria-live="polite" data-bd-ping-out></p>'
+          || '<h3 class="bd-h3">Storage</h3><div class="bd-row"><span>Failed uploads: <strong data-bd-failed-count>' || l_fail || '</strong></span>'
+          || '<button type="button" class="bd-btn bd-btn--ghost" data-bd-delete-failed' || case when l_fail = 0 then ' disabled' end
+          || '>Delete failed uploads</button></div>'
+          || '<p class="bd-admin__out" role="status" aria-live="polite" data-bd-delete-out></p>'
           || '<h3 class="bd-h3">Configuration</h3><div class="bd-tablewrap"><table class="bd-table"><caption class="bd-sr-only">Configuration</caption>'
           || '<thead><tr><th scope="col">Key</th><th scope="col">Value</th></tr></thead><tbody>';
         for c in (select config_key, config_value, is_secret from bd_config
                    where config_key in ('MODEL_PROVIDER', 'EXTRACT_MODEL', 'VERIFY_MODEL', 'CHAT_MODEL', 'WEB_CREDENTIAL',
-                                        'GEMINI_WEB_CREDENTIAL', 'MAX_TOKENS_EXTRACT', 'HTTP_TIMEOUT_S')
+                                        'GEMINI_WEB_CREDENTIAL', 'MAX_TOKENS_EXTRACT', 'HTTP_TIMEOUT_S',
+                                        'APP_ID', 'HTTP_WALLET_PATH')
                       or config_key like 'ANTHROPIC\_%\_MODEL' escape '\' or config_key like 'GEMINI\_%\_MODEL' escape '\'
                    order by config_key) loop
             l := l || '<tr><th scope="row">' || e(c.config_key) || '</th><td class="bd-num">'

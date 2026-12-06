@@ -54,6 +54,8 @@ create or replace package bd_ui authid definer as
     procedure ajax_ping;
     -- x01 = gemini|anthropic
     procedure ajax_set_provider;
+    -- deletes every bill with status ERROR (child rows cascade; LLM log rows keep, unlinked) -> {ok, deleted}
+    procedure ajax_delete_failed;
 
     -- HTML renderers (Dynamic Content regions) --------------------------------
     function preflight_banner_html return clob;

@@ -47,6 +47,21 @@ page 5 (
         }
     )
 
+    process delete-failed (
+        name: DELETE_FAILED
+        type: executeCode
+        source {
+            plsqlCode: bd_ui.ajax_delete_failed;
+        }
+        execution {
+            sequence: 40
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 8995108941054318
+        }
+    )
+
     process ping (
         name: PING
         type: executeCode

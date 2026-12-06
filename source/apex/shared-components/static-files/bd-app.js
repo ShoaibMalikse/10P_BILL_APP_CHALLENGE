@@ -267,7 +267,20 @@
         root.addEventListener("click", function (ev) {
             var prov = ev.target.closest("[data-bd-provider]");
             var ping = ev.target.closest("[data-bd-ping]");
-            if (prov) {
+            var del = ev.target.closest("[data-bd-delete-failed]");
+            if (del) {
+                var delOut = root.querySelector("[data-bd-delete-out]");
+                if (!window.confirm("Delete every failed upload? Their images and data are removed; this cannot be undone.")) { return; }
+                del.disabled = true;
+                delOut.textContent = "Deleting failed uploads...";
+                bd.call("DELETE_FAILED").then(function (res) {
+                    delOut.textContent = res.deleted + " failed upload(s) deleted.";
+                    root.querySelector("[data-bd-failed-count]").textContent = "0";
+                }, function (err) {
+                    delOut.textContent = err.message;
+                    del.disabled = false;
+                });
+            } else if (prov) {
                 prov.disabled = true;
                 out.textContent = "Switching provider...";
                 bd.call("SET_PROVIDER", { x01: prov.getAttribute("data-bd-provider") }).then(function () {
