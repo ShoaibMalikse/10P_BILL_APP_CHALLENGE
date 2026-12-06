@@ -13,6 +13,7 @@ Every object is prefixed `BD_`. The scripts are re-runnable. They are generated 
 
 ```powershell
 python -I source/scripts/build_cloud_install.py
+Remove-Item source/db/apex_oracle_com/f102.sql   # SQLcl writes f102_1.sql instead of overwriting
 ./source/scripts/sql.ps1 -Cmd "apex export -applicationid 102 -dir source/db/apex_oracle_com -skipexportdate"
 ```
 
