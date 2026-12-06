@@ -132,7 +132,10 @@ begin''' % (l1['bytes'], l1['eol'], l1['sha'], l2['bytes'], l2['eol'], l2['sha']
     out.append('    -- data/test/csv/level2.csv')
     out.append(clob_expr('l_l2', l2['text']))
     out.append('''
-    if bd_core.sha256(l_l1) <> c_sha1 or bd_core.sha256(l_l2) <> c_sha2 then
+    -- compare with the file hashes only when bd_core.sha256 is a true SHA-256 (known answer for 'abc');
+    -- without DBMS_CRYPTO it falls back to a chained hash, and the rebuild checks below still apply
+    if bd_core.sha256(to_clob('abc')) = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
+       and (bd_core.sha256(l_l1) <> c_sha1 or bd_core.sha256(l_l2) <> c_sha2) then
         raise_application_error(-20000, 'BD-00901: embedded template text does not match the files (sha256).');
     end if;
 
@@ -147,7 +150,7 @@ begin''' % (l1['bytes'], l1['eol'], l1['sha'], l2['bytes'], l2['eol'], l2['sha']
     for r in (select bill_code from bd_l1_template where template_set = 'DEFAULT' order by row_order) loop
         bd_csv.append_row(l_rb, bd_csv.fields(r.bill_code, null, p_count => 2), l_eol);
     end loop;
-    if bd_core.sha256(l_rb) <> c_sha1 then
+    if bd_core.sha256(l_rb) <> bd_core.sha256(l_l1) then
         raise_application_error(-20000, 'BD-00902: level1 template rows do not rebuild the file byte for byte.');
     end if;
 
@@ -157,7 +160,7 @@ begin''' % (l1['bytes'], l1['eol'], l1['sha'], l2['bytes'], l2['eol'], l2['sha']
                where template_set = 'DEFAULT' order by row_order) loop
         bd_csv.append_row(l_rb, bd_csv.fields(r.bill_code, r.question_id, r.question, null, p_count => 4), l_eol);
     end loop;
-    if bd_core.sha256(l_rb) <> c_sha2 then
+    if bd_core.sha256(l_rb) <> bd_core.sha256(l_l2) then
         raise_application_error(-20000, 'BD-00903: level2 template rows do not rebuild the file byte for byte.');
     end if;
 

@@ -689,7 +689,7 @@ as
                     p_http_method          => 'POST',
                     p_body                 => l_body,
                     p_transfer_timeout     => l_timeout,
-                    p_wallet_path          => 'system:',
+                    p_wallet_path          => nullif(bd_core.get_config('HTTP_WALLET_PATH', 'system:'), 'INSTANCE'),
                     p_credential_static_id => l_cred);
                 l_status := apex_web_service.g_status_code;
             exception

@@ -62,3 +62,13 @@ Decisions:
 - `install.ps1` does the whole install in one command and is re-runnable. Secrets come from `.env` and go only into APEX Web Credentials or a temporary SQL file that is deleted afterwards.
 - `BD_LLM_LOG` is exported by code (`python source/scripts/export_llm_log.py`), so it can be refreshed after any later run. Full prompt texts and EXTRACT/VERIFY request bodies are not repeated: each row carries the prompt name, version and SHA-256, and the prompts are versioned in `source/prompts/`. Images were never logged. Gemini's opaque `thoughtSignature` blobs are dropped. As a safety net, digit runs of 9 or more and key-like strings are masked. The check found no bill identifiers (the `record_bill` schema has no identifier fields); the 29 masked values were Gemini function-call ids.
 - The log includes the failed calls (rate limits, missing-key tests) as well as the successful ones, so the trajectory shows the real path.
+
+## 2026-12-06: card fix and hosted-APEX install
+
+User prompt: fix the Bill Detail card text overflowing its card; give DDL for every DB object so the app can run on an oracleapex.com workspace (the app can be imported there, but not via SQLcl); then prepare the GitHub repo.
+
+Decisions:
+- The stat-card values scale with the card width (CSS container query units with a `clamp`). The cause was a monospace "PKR 1,910.00" in a narrow card. While checking, the page heading showed "Breadcrumb" (the region title). The title bar now uses the current breadcrumb entry.
+- The hosted-workspace scripts are **generated** from the same `source/db` files (`build_cloud_install.py`), not hand-copied, so the two installs cannot drift. SQLcl-only lines are dropped and `exec` becomes an anonymous block.
+- Made portable rather than forked: the HTTPS wallet is a config key (`HTTP_WALLET_PATH`: `system:` locally, `INSTANCE` on a hosted instance). DBMS_CRYPTO is called dynamically with a chained-SHA-256 fallback, so `BD_CORE` compiles without the grant. The template loader checks file hashes only when SHA-256 is real. `APP_ID` is looked up by the app alias after import.
+- The generated scripts were run end to end on the local schema: 0 compile errors, 114/114 unit tests, live ping OK.

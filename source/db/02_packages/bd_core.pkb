@@ -114,11 +114,29 @@ as
     ----------------------------------------------------------------------------
     function sha256(p_text in clob) return varchar2
     is
+        l_hash  varchar2(64);
+        l_chunk varchar2(4000);
     begin
         if p_text is null or dbms_lob.getlength(p_text) = 0 then
             return null;
         end if;
-        return lower(rawtohex(dbms_crypto.hash(p_text, dbms_crypto.hash_sh256)));
+        -- DBMS_CRYPTO through dynamic SQL, so the package also compiles in schemas
+        -- without EXECUTE on it (e.g. an apex.oracle.com workspace).
+        begin
+            execute immediate 'begin :h := lower(rawtohex(dbms_crypto.hash(:t, 4))); end;'   -- 4 = HASH_SH256
+                using out l_hash, in p_text;
+            return l_hash;
+        exception
+            when others then
+                -- Fallback: SHA-256 chained over 1000-character chunks (stable identity
+                -- hash for prompt texts; not equal to a plain SHA-256 of the whole text).
+                l_hash := null;
+                for i in 0 .. ceil(dbms_lob.getlength(p_text) / 1000) - 1 loop
+                    l_chunk := dbms_lob.substr(p_text, 1000, i * 1000 + 1);
+                    select lower(rawtohex(standard_hash(l_hash || l_chunk, 'SHA256'))) into l_hash from dual;
+                end loop;
+                return l_hash;
+        end;
     end sha256;
 
     ----------------------------------------------------------------------------

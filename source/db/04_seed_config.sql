@@ -26,6 +26,8 @@ using (
            'Value of the anthropic-version HTTP header.' from dual union all
     select 'WEB_CREDENTIAL', 'BD_ANTHROPIC',
            'Static ID of the APEX Web Credential that holds the x-api-key header (the key is never stored in a table).' from dual union all
+    select 'HTTP_WALLET_PATH', 'system:',
+           'Wallet for HTTPS calls: system: (OS certificate store) or INSTANCE (APEX instance wallet, e.g. apex.oracle.com).' from dual union all
     select 'HTTP_TIMEOUT_S', '180',
            'APEX_WEB_SERVICE transfer timeout in seconds.' from dual union all
     select 'MAX_TOKENS_EXTRACT', '16000',

@@ -237,7 +237,7 @@ as
                 p_http_method      => 'POST',
                 p_body             => '{"model":"claude-haiku-5-5","max_tokens":16,"messages":[{"role":"user","content":"hi"}]}',
                 p_transfer_timeout => 30,
-                p_wallet_path      => 'system:');
+                p_wallet_path      => nullif(bd_core.get_config('HTTP_WALLET_PATH', 'system:'), 'INSTANCE'));
             l_status := apex_web_service.g_status_code;
         exception
             when others then
