@@ -1918,11 +1918,13 @@ create or replace package body bd_ui as
             dbms_scheduler.create_job(
                 job_name   => 'BD_BILL_' || l_id,
                 job_type   => 'PLSQL_BLOCK',
-                job_action => 'begin begin bd_llm.ensure_apex_session; bd_pipeline.process_bill('
+                -- on failure keep the real Oracle error (after the user-facing sentence) for diagnosis
+                job_action => 'declare e varchar2(3000); begin bd_llm.ensure_apex_session; bd_pipeline.process_bill('
                               || l_id || ', false); bd_llm.end_apex_session; exception when others then '
+                              || 'e := substr(sqlerrm || '' '' || dbms_utility.format_error_backtrace, 1, 3000); '
                               || 'update bd_bill set status = ''ERROR'', error_code = ''BD-00702'', '
-                              || 'error_message = ''The background job could not process this bill. Please upload it again.'' '
-                              || 'where bill_id = ' || l_id || ' and status <> ''ANSWERED''; commit; end; end;',
+                              || 'error_message = ''The background job could not process this bill. Please upload it again. Details: '' || e '
+                              || 'where bill_id = ' || l_id || ' and status <> ''ANSWERED''; commit; end;',
                 start_date => systimestamp,
                 enabled    => true,
                 auto_drop  => true,
