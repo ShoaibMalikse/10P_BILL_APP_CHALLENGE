@@ -10,7 +10,8 @@
     ./source/scripts/install.ps1 -OrdsSecret <s> # set/rotate the ORDS client secret (else: kept, or generated once)
 
   Reads .env: SQLCL_BIN, SQLCL_CONN (saved connection) or DB_USER/DB_PASSWORD/DB_CONNECT,
-  APEX_WORKSPACE, GEMINI_API_KEY and/or ANTHROPIC_API_KEY, MODEL_PROVIDER.
+  APEX_WORKSPACE, GEMINI_API_KEY and/or ANTHROPIC_API_KEY, MODEL_PROVIDER and the
+  <PROVIDER>_EXTRACT/VERIFY/CHAT_MODEL names.
   Secrets are never printed; API keys end up only in APEX Web Credentials.
 
   Steps
@@ -122,7 +123,18 @@ Write-Host '      done'
 
 # --- 8. Web Credentials from .env
 Step 8 'API keys into APEX Web Credentials (set_credential.ps1)'
-if ($env:MODEL_PROVIDER) { Run-SqlCmd "exec bd_llm.set_provider('$($env:MODEL_PROVIDER)')" | Out-Null; Write-Host "      provider: $($env:MODEL_PROVIDER)" }
+# model names from .env override the seeded defaults; set_provider then copies the
+# chosen provider's models into the active EXTRACT/VERIFY/CHAT_MODEL keys
+$modelKeys = 'GEMINI_EXTRACT_MODEL','GEMINI_VERIFY_MODEL','GEMINI_CHAT_MODEL','ANTHROPIC_EXTRACT_MODEL','ANTHROPIC_VERIFY_MODEL','ANTHROPIC_CHAT_MODEL'
+$cfg = @()
+foreach ($k in $modelKeys) {
+    $v = [Environment]::GetEnvironmentVariable($k)
+    if ($v -and $v -match '^[A-Za-z0-9._:-]+$') { $cfg += "exec bd_core.set_config('$k', '$v')" }
+}
+$prov = if ($env:MODEL_PROVIDER) { $env:MODEL_PROVIDER } else { 'gemini' }
+$cfg += "exec bd_llm.set_provider('$prov')"
+Run-SqlCmd ($cfg -join "`n") | Out-Null
+Write-Host "      provider: $prov ($($cfg.Count - 1) model name(s) from .env)"
 & (Join-Path $PSScriptRoot 'set_credential.ps1') -EnvFile $envFile
 
 # --- 9. APEX application

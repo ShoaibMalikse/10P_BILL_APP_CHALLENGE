@@ -1,0 +1,5 @@
+# Python dependencies (Python 3.12.10 tested; the solution's scripts need 3.8+).
+# generate.sh/.ps1 helpers, validate_csv.py, download_run.py, process_one.py, compare_l1.py,
+# export_llm_log.py, build_cloud_install.py and gen_templates.py use the standard library only.
+# Only the optional demo recorder (record_demo.py) needs a package, plus Chrome and ffmpeg:
+playwright==1.65.3

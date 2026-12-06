@@ -19,7 +19,10 @@ It is built on Oracle APEX 26.2, as APEXlang source files, with ORDS and Oracle 
 | Database | Oracle AI Database 26ai Free (23.26.1) |
 | SQLcl | 26.3.2 (26.1 cannot import APEX 26.2 APEXlang) |
 | JDK | 17 |
-| Generate CLI | Windows PowerShell 5.1+ or bash, curl, Python 3.8+ |
+| Generate CLI | Windows PowerShell 5.1+ or bash 4+, curl 8 (tested 8.23), Python 3.12 (tested 3.12.10; standard library only) |
+| Demo recorder (optional) | `playwright==1.65.3` (see `source/requirements.txt`), Google Chrome, ffmpeg |
+
+Dependencies: the solution runs inside the database (PL/SQL) and APEX. It has no Python or Node package dependencies. `source/requirements.txt` pins the one optional package, used only for recording the demo.
 
 ---
 
@@ -41,8 +44,10 @@ Copy-Item source/.env.example .env
 Fill these in `.env`:
 
 - **Connection:** `SQLCL_CONN` (a SQLcl saved connection), or else `DB_USER`, `DB_PASSWORD` and `DB_CONNECT`.
-- **Paths and workspace:** `SQLCL_BIN`, `APEX_WORKSPACE`, `ORDS_BASE_URL`.
+- **Paths and workspace:** `SQLCL_BIN`, `APEX_WORKSPACE`.
 - **API keys:** `GEMINI_API_KEY` and/or `ANTHROPIC_API_KEY`.
+- **Models:** `MODEL_PROVIDER` and the `GEMINI_*_MODEL` / `ANTHROPIC_*_MODEL` names. The install step applies them.
+- **CSV command line:** `ORDS_BASE_URL`, `ORDS_CLIENT_ID`, `ORDS_CLIENT_SECRET` (printed by the install) and `ORDS_POLL_TIMEOUT`.
 
 `.env` is git-ignored. The API keys are copied into APEX Web Credentials (`BD_GEMINI`, `BD_ANTHROPIC`) and are never stored in a table or printed.
 
@@ -63,7 +68,7 @@ The script runs these steps in order:
 7. Bundled CSV templates
 8. Web Credentials from `.env`
 9. `apex import` of application 102
-10. Smoke test (unit tests and LLM preflight)
+10. Smoke test (unit tests and one live LLM call)
 
 Options:
 
@@ -88,9 +93,15 @@ Uninstall: `@source/db/99_uninstall.sql`.
 
 **Hosted APEX (apex.oracle.com), no SQLcl or DBA rights:** import `source/db/apex_oracle_com/f102.sql` in App Builder, then run `1_tables.sql`, `2_packages_part1.sql`, `2_packages_part2.sql` and `3_config_and_data.sql` in SQL Workshop > SQL Scripts, then create the `BD_GEMINI` Web Credential. The step-by-step guide is in [source/db/apex_oracle_com/README.md](db/apex_oracle_com/README.md). The scripts are generated from `source/db` by `python -I source/scripts/build_cloud_install.py`.
 
-### 4. Open the app
+### 4. Start and open the app
 
-`http://<host>:<port>/ords/r/<workspace>/utility-bill-decoder/home`. Locally this is http://localhost:81/ords/r/billclg/utility-bill-decoder/home.
+The app is served by ORDS, so start ORDS if it isn't already running as a service:
+
+```powershell
+ords --config <ords-config-dir> serve --port 81
+```
+
+Then open `http://<host>:<port>/ords/r/<workspace>/utility-bill-decoder/home`. Locally this is http://localhost:81/ords/r/billclg/utility-bill-decoder/home. The live instance is linked at the top of this file.
 
 **No login is needed.** The app uses a no-authentication scheme on purpose, so judges can try it straight away.
 
@@ -100,7 +111,7 @@ Uninstall: `@source/db/99_uninstall.sql`.
 | **Bill detail** | The bill image (zoom and rotate), summary tiles, charge and tax tables, the validation checks, the Level 1 JSON, and the 12 answers with "Estimate" badges and "How we calculated this" notes. |
 | **Ask** | Chat about one bill. A small model routes the question to a calculated answer, or gives a grounded free-form answer that may only use the bill's facts. |
 | **Batch to CSV** | Several images plus optional templates: run, watch progress, download both CSVs and see the validator result. |
-| **Admin** | The provider switch (Gemini or Anthropic), a connection test, configuration, and recent LLM calls (token counts and latency; no request bodies). |
+| **Admin** | The provider switch (Gemini or Anthropic), a connection test, **Delete failed uploads** (frees storage), configuration, and recent LLM calls (token counts and latency; no request bodies). |
 
 ### 5. Generate the two CSVs from a folder
 
@@ -129,6 +140,14 @@ The validator checks:
 - 18 JSON keys, in order and with the right types.
 - No empty cell and no raw `ORA-` text.
 - An RFC-4180 round trip.
+
+The submitted `output/level1.csv` and `output/level2.csv` were produced this way (run 44) and pass the validator 18/18:
+
+```powershell
+python -I source/scripts/validate_csv.py output/level1.csv output/level2.csv data/test/csv/level1.csv data/test/csv/level2.csv
+```
+
+The same run can also be started from the app's **Batch to CSV** page, which is what the demo video shows.
 
 `python source/scripts/download_run.py <run_id>` downloads a finished run's CSVs again. The CSVs are rebuilt from stored data, with no LLM calls.
 
@@ -199,9 +218,22 @@ Example: `exec bd_test_qa.run`.
 | What the LLM does | Reads printed values into a strict JSON schema; routes chat questions; phrases free-form answers from supplied facts. It **never** computes the numbers in Level 1 or Level 2. |
 | AI coding tools | **Claude Code**, with Claude Opus 5.5 as the orchestrator and Claude Sonnet 5.5 subagents for DB, APEX and pipeline work. The prompts, decisions and transcripts are in `source/docs/ai-trajectory/`. |
 | OCR | **None.** Images go straight to the vision model. |
+| Other AI or extraction services | **None.** The platform is Oracle APEX, ORDS and Oracle AI Database (no `APEX_AI` or database AI features are used for the results). |
 | Prohibited ready-made extraction services | **None** (no Azure prebuilt-invoice, Textract AnalyzeExpense, Mindee or similar). |
 
 Privacy note: on Google's free tier, inputs may be used by Google to improve its products. The bills here are public challenge data. For real customer bills, use a paid tier or the Anthropic provider.
+
+---
+
+## LLM trajectory and prompts
+
+All of this is in [source/docs/ai-trajectory/](docs/ai-trajectory/README.md):
+
+- **The development trajectory:** `build-brief.md` (the plan given to the coding agent) and `prompt-log.md` (the key coding-agent prompts and the decisions each led to).
+- **The coding agent's full transcripts:** `transcripts/`.
+- **The runtime LLM interaction history:** `bd_llm_log.jsonl` has every API call, and `bd_llm_log_summary.md` sums them up.
+
+The AI API prompts are versioned in [source/prompts/](prompts/).
 
 ---
 
@@ -224,7 +256,7 @@ Each rule applies the same way to every bill. Full text: `source/docs/design-dec
 ## Known limitations
 
 - **No Docker compose.** Reproducing the app needs an Oracle database with APEX 26.2 and ORDS. The public instance above is a VPS with the same stack. A hosted APEX workspace also works through `source/db/apex_oracle_com/`. The live app is plain HTTP on port 81, and anyone with the link uses the deployment's Gemini quota.
-- **The app is fully public, Admin page included.** Anyone who can reach it can switch the provider or start LLM calls. Put Admin behind authentication before exposing it beyond a demo.
+- **The app is fully public, Admin page included.** Anyone who can reach it can switch the provider, start LLM calls or delete failed uploads. Put Admin behind authentication before exposing it beyond a demo.
 - **Gemini free tier:** rate limits and occasional 503 "high demand" errors. The gateway retries, then falls back once to Flash-Lite, which reads less accurately. Pro models have no free quota.
 - **Parallelism:** batch runs use `p_parallel = 3` scheduler jobs. On a database with low `job_queue_processes`, bills queue for longer.
 - **Self-checks:** on some IESCO bills the printed units do not equal (current − previous) × MF. The values are kept as printed and shown as warnings.
@@ -235,6 +267,7 @@ Each rule applies the same way to every bill. Full text: `source/docs/design-dec
 ```
 data/                 bills + CSV templates (inputs; test files untouched)
 output/               level1.csv, level2.csv (generated by code)
+demo/                 demo.mp4 (1:45, recorded on the live app)
 source/apex/          APEXlang application 102 (source of truth) + static files bd-app.css/js, bd-upload.js
 source/db/            00_admin_prereqs.sql (DBA) · 01_ddl.sql · 02_packages/ · 03_ords_module.sql
                       04_seed_config.sql · 06_prompts.sql · 07_default_templates.sql · 99_uninstall.sql
@@ -242,7 +275,9 @@ source/db/            00_admin_prereqs.sql (DBA) · 01_ddl.sql · 02_packages/ �
 source/prompts/       versioned LLM prompts + record_bill tool schema
 source/scripts/       install.ps1 · generate.ps1|.sh · validate_csv.py · set_credential.ps1 · sql.ps1
                       download_run.py · process_one.py · compare_l1.py · load_prompts.ps1
-                      export_llm_log.py · build_cloud_install.py
+                      export_llm_log.py · build_cloud_install.py · export_schema.sql · record_demo.py
+source/requirements.txt  pinned optional Python package (demo recorder only)
+source/.env.example   every environment variable the scripts read
 source/tests/         training-bill fixtures + tool inputs (training bills only)
-source/docs/          design-decisions.md · ai-trajectory/ (brief, prompt log, LLM log export, transcripts)
+source/docs/          design-decisions.md · ai-trajectory/ (brief, prompt log, LLM call log, transcripts)
 ```
