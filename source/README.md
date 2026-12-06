@@ -8,6 +8,8 @@
 
 It is built on Oracle APEX 26.2, as APEXlang source files, with ORDS and Oracle AI Database 26ai. **The LLM only reads the bill. Every number in an answer is calculated in PL/SQL.**
 
+**Live app (no login):** http://p1clntirfan.staritcloud.com:81/ords/r/billclg/utility-bill-decoder/home
+
 | Runtime | Version |
 |---|---|
 | Oracle APEX | 26.2.0 (Universal Theme, Iris style) |
@@ -219,7 +221,7 @@ Each rule applies the same way to every bill. Full text: `source/docs/design-dec
 
 ## Known limitations
 
-- **No public URL or Docker compose yet.** Reproducing the app needs an Oracle database with APEX 26.2 and ORDS. An OCI Always Free Autonomous Database (APEX + ORDS included) works with the same install script, run with `-SkipAdmin` after the ACL grants.
+- **No Docker compose.** Reproducing the app needs an Oracle database with APEX 26.2 and ORDS. The public instance above is a VPS with the same stack. A hosted APEX workspace also works through `source/db/apex_oracle_com/`. The live app is plain HTTP on port 81, and anyone with the link uses the deployment's Gemini quota.
 - **The app is fully public, Admin page included.** Anyone who can reach it can switch the provider or start LLM calls. Put Admin behind authentication before exposing it beyond a demo.
 - **Gemini free tier:** rate limits and occasional 503 "high demand" errors. The gateway retries, then falls back once to Flash-Lite, which reads less accurately. Pro models have no free quota.
 - **Parallelism:** batch runs use `p_parallel = 3` scheduler jobs. On a database with low `job_queue_processes`, bills queue for longer.

@@ -2,6 +2,8 @@
 
 Oracle APEX 26.2 (APEXlang), ORDS and Oracle AI Database 26ai. The app reads K-Electric, LESCO and IESCO bill images, extracts the Level 1 JSON, answers the 12 Level 2 questions, and generates `output/level1.csv` and `output/level2.csv`.
 
+**Live app (no login):** http://p1clntirfan.staritcloud.com:81/ords/r/billclg/utility-bill-decoder/home
+
 **Full documentation:** [source/README.md](source/README.md). It covers install, running the app, CSV generation, AI usage, design decisions and limitations.
 
 ```powershell
